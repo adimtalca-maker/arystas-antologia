@@ -3652,7 +3652,8 @@ function W2open(ctx){
  const $=q=>host.querySelector(q),fade=$('.w0-fade'),cv=$('canvas'),hint=$('.w0-hint'),balEl=$('.w2-bal'),fxEl=$('.w2-fx'),memEl=$('.w2-mem'),subEl=$('.w2-sub');
  const mob=innerWidth<760||matchMedia('(pointer:coarse)').matches;
  let DPR=Math.min(mob?1.15:1.75,devicePixelRatio||1);
- let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:!mob,powerPreference:'high-performance'})}catch(e){host.remove();ctx.fail&&ctx.fail();return null}R.setPixelRatio(DPR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=mob?T.PCFShadowMap:T.PCFSoftShadowMap;
+ let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:!mob,powerPreference:'high-performance'})}catch(e){window.__w2err='WebGL: '+(e&&e.message||e);host.remove();ctx.fail&&ctx.fail();return null}
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__w2err='contexto perdido';try{say('El teléfono se quedó sin memoria gráfica. Cierra con ← y vuelve a abrir el huevo.',0)}catch(_){}});R.setPixelRatio(DPR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=mob?T.PCFShadowMap:T.PCFSoftShadowMap;
  const rr=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
  let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647,rs=(a,b)=>a+rn()*(b-a);
  const lin=c=>new T.Color(c).convertSRGBToLinear();
@@ -3801,7 +3802,7 @@ function W2open(ctx){
  function placeBal(){}
  function letter(){return null}
  /* a soft sun with a shadow that follows the walker, used by every place */
- function sun(col,int,dir,span){const l=new T.DirectionalLight(col,int);l.position.copy(dir).multiplyScalar(30);l.castShadow=true;const sz=mob?1024:2048;l.shadow.mapSize.set(sz,sz);const c=l.shadow.camera;c.left=c.bottom=-span;c.right=c.top=span;c.near=1;c.far=90;l.shadow.bias=-.0006;l.shadow.normalBias=.02;l.userData.dir=dir.clone();S.add(l);S.add(l.target);return l}
+ function sun(col,int,dir,span){const l=new T.DirectionalLight(col,int);l.position.copy(dir).multiplyScalar(30);l.castShadow=true;const sz=mob?512:2048;l.shadow.mapSize.set(sz,sz);const c=l.shadow.camera;c.left=c.bottom=-span;c.right=c.top=span;c.near=1;c.far=90;l.shadow.bias=-.0006;l.shadow.normalBias=.02;l.userData.dir=dir.clone();S.add(l);S.add(l.target);return l}
  /* ================= Luis ================= */
  /* drawn like the comic: paper skin, black messy hair, white T-shirt, dark jeans, black sneakers; jointed hips, knees, shoulders and
     elbows that bend the human way (forearms swing forward, never up) */
@@ -3867,8 +3868,8 @@ function W2open(ctx){
 
  /* ================= I. Luis's flat: one room, the TV, the sofa, the kitchen, the bathroom door, the balcony ================= */
  const box=(w,h,d,m,x=0,y=0,z=0)=>{const b=mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y+h/2,z);return b};
- function plankTex(){return ctex(canv(1024,1024,(g,w,h)=>{const rows=8;for(let r=0;r<rows;r++){const y=r*h/rows;let x=-(r%2)*w*.3;while(x<w){const L=w*rs(.35,.7);const t=rs(-12,12);g.fillStyle=`rgb(${118+t},${104+t},${90+t})`;g.fillRect(x,y,L,h/rows);for(let k=0;k<22;k++){g.strokeStyle=`rgba(60,45,35,${rs(.05,.16)})`;g.lineWidth=rs(.8,2);g.beginPath();const yy=y+rs(4,h/rows-4);g.moveTo(x,yy);g.bezierCurveTo(x+L*.3,yy+rs(-3,3),x+L*.6,yy+rs(-3,3),x+L,yy+rs(-2,2));g.stroke()}g.fillStyle='rgba(30,24,20,.55)';g.fillRect(x,y,2,h/rows);x+=L}g.fillStyle='rgba(30,24,20,.6)';g.fillRect(0,y,w,2)}}),[2,2])}
- function wallTex(cracks){return ctex(canv(1024,512,(g,w,h)=>{g.fillStyle='#8e9599';g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){g.fillStyle=`rgba(${rn()<.5?'255,255,255':'0,0,0'},${rs(.01,.04)})`;g.fillRect(rn()*w,rn()*h,rs(1,4),rs(1,4))}
+ function plankTex(){return ctex(canv(mob?512:1024,mob?512:1024,(g,w,h)=>{const rows=8;for(let r=0;r<rows;r++){const y=r*h/rows;let x=-(r%2)*w*.3;while(x<w){const L=w*rs(.35,.7);const t=rs(-12,12);g.fillStyle=`rgb(${118+t},${104+t},${90+t})`;g.fillRect(x,y,L,h/rows);for(let k=0;k<22;k++){g.strokeStyle=`rgba(60,45,35,${rs(.05,.16)})`;g.lineWidth=rs(.8,2);g.beginPath();const yy=y+rs(4,h/rows-4);g.moveTo(x,yy);g.bezierCurveTo(x+L*.3,yy+rs(-3,3),x+L*.6,yy+rs(-3,3),x+L,yy+rs(-2,2));g.stroke()}g.fillStyle='rgba(30,24,20,.55)';g.fillRect(x,y,2,h/rows);x+=L}g.fillStyle='rgba(30,24,20,.6)';g.fillRect(0,y,w,2)}}),[2,2])}
+ function wallTex(cracks){return ctex(canv(mob?512:1024,mob?256:512,(g,w,h)=>{g.fillStyle='#8e9599';g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){g.fillStyle=`rgba(${rn()<.5?'255,255,255':'0,0,0'},${rs(.01,.04)})`;g.fillRect(rn()*w,rn()*h,rs(1,4),rs(1,4))}
   const gd=g.createLinearGradient(0,0,0,h);gd.addColorStop(0,'rgba(0,0,0,.18)');gd.addColorStop(.5,'rgba(0,0,0,0)');g.fillStyle=gd;g.fillRect(0,0,w,h);g.fillStyle='#5f6569';g.fillRect(0,h-26,w,26);
   if(cracks){const cr=(x,y,a,L,d)=>{if(d>5||L<6)return;g.strokeStyle='rgba(40,42,46,.55)';g.lineWidth=Math.max(.7,2.2-d*.35);g.beginPath();g.moveTo(x,y);const nx=x+Math.cos(a)*L,ny=y+Math.sin(a)*L;g.lineTo(nx,ny);g.stroke();cr(nx,ny,a+rs(-.6,.6),L*rs(.6,.85),d+1);if(rn()<.5)cr(nx,ny,a+rs(-1.4,1.4),L*.5,d+1)};cr(w*.82,30,1.9,60,0);cr(w*.12,h*.2,.4,40,1)}}))}
  function tvTex(){const c=document.createElement('canvas');c.width=512;c.height=288;const t=ctex(c);t.anisotropy=1;return {c,g:c.getContext('2d'),t}}
@@ -4224,7 +4225,7 @@ function W2open(ctx){
   for(let i=0;i<140;i++){const x=rs(0,w),y=rs(0,h),r=rs(12,34),k=rn();if(k<.25)fl(x,y,r);else if(k<.45)sp(x,y,r);else if(k<.6)eye(x,y,r);else if(k<.85)lf(x,y,r,rs(0,6));else face(x,y,r*.8)}
   g.lineWidth=1.2;for(let i=0;i<90;i++){g.beginPath();let x=rs(0,w),y=rs(0,h);g.moveTo(x,y);for(let k=0;k<6;k++){x+=rs(-30,30);y+=rs(-30,30);g.lineTo(x,y)}g.stroke()}})}
  /* painted mountains: dark slate with white flecks and white brush scrapes */
- function mountTex(){return ctex(canv(2048,512,(g,w,h)=>{g.clearRect(0,0,w,h);const pts=[];let x=0;pts.push([0,h]);while(x<w){pts.push([x,h*rs(.35,.7)]);x+=rs(60,160)}pts.push([w,h*.5],[w,h]);
+ function mountTex(){return ctex(canv(mob?1024:2048,mob?256:512,(g,w,h)=>{g.clearRect(0,0,w,h);const pts=[];let x=0;pts.push([0,h]);while(x<w){pts.push([x,h*rs(.35,.7)]);x+=rs(60,160)}pts.push([w,h*.5],[w,h]);
   const peaks=[[w*.32,h*.06],[w*.62,h*.2],[w*.85,h*.28]];g.beginPath();g.moveTo(0,h);let px=0;for(let i=0;i<=40;i++){const xx=i/40*w;let y=h*.62+Math.sin(i*1.7)*h*.05;peaks.forEach(([pxk,pyk])=>{y=Math.min(y,pyk+Math.abs(xx-pxk)*1.05)});g.lineTo(xx,y+rs(-4,4))}g.lineTo(w,h);g.closePath();
   g.fillStyle='#4b4e59';g.fill();g.save();g.clip();const gd=g.createLinearGradient(0,0,0,h);gd.addColorStop(0,'#6e7280');gd.addColorStop(1,'#2a2c35');g.fillStyle=gd;g.globalAlpha=.6;g.fillRect(0,0,w,h);g.globalAlpha=1;
   for(let i=0;i<500;i++){g.strokeStyle=`rgba(235,238,245,${rs(.1,.45)})`;g.lineWidth=rs(1,4);g.beginPath();const sx=rs(0,w),sy=rs(0,h);g.moveTo(sx,sy);g.lineTo(sx+rs(20,120),sy+rs(-40,10));g.stroke()}
@@ -4392,12 +4393,12 @@ function W2open(ctx){
   /* keep it fluid on phones: if frames are slow early on, draw fewer pixels */
   if(now-t0>1500&&tier<2){slow=slow*.95+(ms>(mob?30:36)?1:0)*.05;if(slow>.5){tier++;slow=0;DPR=Math.max(.75,DPR*.8);R.setPixelRatio(DPR);inkMats.forEach(m=>m.uniforms.uPx.value=DPR);resize()}}
   if(!memOpen&&!busy)stepHero(dt,clock);else if(hero)animPerson(hero,ph,0,clock);
-  try{if(cur&&cur.update)cur.update(dt,clock)}catch(e){if(!frame.err){frame.err=1;console.error(e)}}
+  try{if(cur&&cur.update)cur.update(dt,clock)}catch(e){if(!frame.err){frame.err=1;console.error(e);say('Error: '+(e&&e.message||e),0)}}
   if(mob)joyEl.hidden=!(cur&&cur.walk)||memOpen;
   if(cam===camO&&cur){const D=cur.dir||ISO;if(cur.focus&&cur.focus())camT.copy(cur.focus());else if(hero)camT.copy(hero.position).setY(0);camTS.lerp(camT,1-Math.exp(-dt*3.5));camO.position.copy(camTS).addScaledVector(D,60);camO.lookAt(camTS);inkMats.forEach(m=>m.uniforms.uCam.value.copy(D))}
   if(markM&&markM.visible){markM.userData.t+=dt;const k=markM.userData.t;markM.scale.setScalar(1+k*1.5);markM.material.opacity=Math.max(0,1-k*2);if(k>.5)markM.visible=false}
   placeBal();
-  try{if(cur&&cur.render)cur.render();else R.render(S,cam)}catch(e){if(!frame.err2){frame.err2=1;console.error(e)}}}
+  try{if(cur&&cur.render)cur.render();else R.render(S,cam)}catch(e){if(!frame.err2){frame.err2=1;console.error(e);say('Error de dibujo: '+(e&&e.message||e),0)}}}
  function close(){if(!alive)return;alive=false;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',resize);
   try{if(cur&&cur.exit)cur.exit()}catch(e){}bedOff(.3);staticOff();if(AC){const a=AC;setTimeout(()=>{try{a.close()}catch(e){}},700)}clearBal();memEl.querySelectorAll('video').forEach(v=>v.pause());
   host.classList.add('out');setTimeout(()=>{host.remove();try{R.dispose();disp.forEach(d=>d&&d.dispose&&d.dispose())}catch(e){}},450);ctx.closed&&ctx.closed()}
@@ -4440,9 +4441,9 @@ function unlockLand(){try{screen.orientation&&screen.orientation.unlock&&screen.
 function openWorld(i){if(W2||W1||W0||document.querySelector('.egg-load'))return true;lockLand();if(!i){/* the cinema's music is the world's air: it starts with the loading screen, inside the very click; the record player pauses */if(typeof playing!=='undefined'&&playing){try{toggle()}catch(e){}}try{W0A.loopOn()}catch(e){}}const L=document.createElement('div');L.className='egg-load '+(i===2?'eg3':i?'eg2':'eg1');
  L.innerHTML=i===2?`<div class="el-agua"><svg viewBox="0 0 120 120" width="92" height="92"><path d="M8 92 C30 86 70 90 112 88 L112 104 C70 108 30 104 8 108Z" fill="#d6121a"/><line x1="60" y1="46" x2="60" y2="92" stroke="#111" stroke-width="2"/><path d="M60 84c-5 6-6 10-3 13s9 1 9-3-3-6-6-10z" fill="#111"/><circle cx="60" cy="32" r="17" fill="#a6b545" stroke="#111" stroke-width="2.5"/><path d="M60 15c-6 9-6 25 0 34M60 15c6 9 6 25 0 34M60 15c-12 9-12 25 0 34M60 15c12 9 12 25 0 34" fill="none" stroke="#111" stroke-width="1.6"/><ellipse cx="60" cy="36" rx="30" ry="7" fill="none" stroke="#111" stroke-width="1.4"/></svg><b>Agua hervida</b><small>Arystas</small><div class="el-bar"><span></span></div></div>`:i?`<div class="el-comic"><div class="el-t">00:00:00</div><img src="${PIC('w1_load')}" alt=""><div class="el-bar"><span></span></div><small>Arystas · “Instinto Androide”</small></div>`:`<div class="el-in"><div class="el-ic"><span></span></div><b>Voy, lo mato y vuelvo</b><small>Arystas</small><div class="el-bar"><span></span></div></div>`;document.body.appendChild(L);
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{let ok=false;try{ok=openWorldNow(i)}catch(e){console.error(e)}const done=()=>{L.classList.add('out');setTimeout(()=>L.remove(),800)};if(!ok){if(!i)try{W0A.loopOff(.5)}catch(e){}done();return}setTimeout(done,i?1100:800)},40)));return true}
-function openWorldNow(i){if(i===2){if(W2||W1||W0||!window.THREE)return !!W2;window.W0ON=true;document.body.classList.add('inworld');
+function openWorldNow(i){if(i===2){if(W2||W1||W0)return !!W2;if(!window.THREE){try{toast('Cargando el motor 3D… inténtalo de nuevo en unos segundos.')}catch(_){}return false}window.W0ON=true;document.body.classList.add('inworld');
   if(typeof playing!=='undefined'&&playing){try{toggle()}catch(e){}}
-  W2=W2open({pic:PIC,start:window.__W2START||null,done:()=>{if(!ES.op.includes('toro-done')){ES.op.push('toro-done');egSave()}},fail:()=>{window.W0ON=false},closed:()=>{W2=null;window.W0ON=false;document.body.classList.remove('inworld')}});if(!W2){window.W0ON=false;document.body.classList.remove('inworld')}return !!W2}
+  window.__w2err='';try{W2=W2open({pic:PIC,start:window.__W2START||null,done:()=>{if(!ES.op.includes('toro-done')){ES.op.push('toro-done');egSave()}},fail:()=>{window.W0ON=false},closed:()=>{W2=null;window.W0ON=false;document.body.classList.remove('inworld')}})}catch(e){W2=null;window.__w2err=(e&&e.message)||String(e);console.error(e)}if(!W2){window.W0ON=false;document.body.classList.remove('inworld');try{toast('No se pudo abrir Agua hervida'+(window.__w2err?': '+window.__w2err:'')+'. Mándame una captura.')}catch(_){}}return !!W2}
  if(i===1){if(W1||W0||!window.THREE)return !!W1;window.W0ON=true;document.body.classList.add('inworld');
   if(typeof playing!=='undefined'&&playing){try{toggle()}catch(e){}}
   W1=W1open({title:'Instinto Androide',pic:PIC,loopUrl:window.ANDROID_LOOP||null,done:()=>{if(!ES.op.includes('comic-done')){ES.op.push('comic-done');egSave()}if(G3){G3.removeReward&&G3.removeReward('audifonos');G3.addReward('teclado')}},
