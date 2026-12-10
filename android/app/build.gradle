@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'cl.arystas.antologia'
+  compileSdk 34
+  defaultConfig {
+    applicationId 'cl.arystas.antologia'
+    minSdk 24
+    targetSdk 34
+    versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+    versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+  }
+  signingConfigs {
+    rel {
+      storeFile file('arystas.jks')
+      storePassword 'arystas2026'
+      keyAlias 'arystas'
+      keyPassword 'arystas2026'
+    }
+  }
+  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.rel } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
