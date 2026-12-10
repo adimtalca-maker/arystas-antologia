@@ -3653,6 +3653,11 @@ function W2open(ctx){
  const mob=innerWidth<760||matchMedia('(pointer:coarse)').matches;
  let DPR=Math.min(mob?1.15:1.75,devicePixelRatio||1);
  let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:!mob,powerPreference:'high-performance'})}catch(e){window.__w2err='WebGL: '+(e&&e.message||e);host.remove();ctx.fail&&ctx.fail();return null}
+ /* post, as in Instinto Androide: HDR render, then grain, vignette, a little desaturation and ACES on the way out (computers);
+    phones skip it except where a place needs its effects */
+ const POST=R.capabilities.isWebGL2&&!mob;if(POST){R.outputEncoding=T.LinearEncoding;R.toneMapping=T.NoToneMapping}
+ const cs=src=>src.replace('void main(){','void main0(){')+'\nvoid main(){main0();\n#ifdef LINOUT\n gl_FragColor.rgb=pow(max(gl_FragColor.rgb,0.),vec3(2.2));\n#endif\n}';
+ const LINDEF=POST?{LINOUT:''}:{};
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__w2err='contexto perdido';try{say('El teléfono se quedó sin memoria gráfica. Cierra con ← y vuelve a abrir el huevo.',0)}catch(_){}});R.setPixelRatio(DPR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=mob?T.PCFShadowMap:T.PCFSoftShadowMap;
  const rr=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
  let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647,rs=(a,b)=>a+rn()*(b-a);
@@ -3738,9 +3743,23 @@ function W2open(ctx){
  let S=new T.Scene();S.background=new T.Color(0x1b2024);
  const camO=new T.OrthographicCamera(-1,1,1,-1,.1,400),camP=new T.PerspectiveCamera(62,1,.1,3000);let cam=camO,zoomV=8;
  const ISO=new T.Vector3(1,.92,1).normalize(),camT=new T.Vector3(),camTS=new T.Vector3();
- function resize(){W=innerWidth;H=innerHeight;R.setSize(W,H);const a=W/H;const v=zoomV*(a<1?1.35:1);camO.left=-v*a;camO.right=v*a;camO.top=v;camO.bottom=-v;camO.updateProjectionMatrix();camP.aspect=a;camP.fov=a<1?78:62;camP.updateProjectionMatrix();if(post)post.size()}
+ function resize(){W=innerWidth;H=innerHeight;R.setSize(W,H);if(post)post.size();const a=W/H;const v=zoomV*(a<1?1.35:1);camO.left=-v*a;camO.right=v*a;camO.top=v;camO.bottom=-v;camO.updateProjectionMatrix();camP.aspect=a;camP.fov=a<1?78:62;camP.updateProjectionMatrix()}
  addEventListener('resize',resize);
 
+ /* animated smoke and fire sprites (8x8 flipbooks), lit by a per-puff colour, faded by the fog */
+ function flipSys(img,max,add){const geo=new T.InstancedBufferGeometry(),pl=new T.PlaneGeometry(1,1);geo.index=pl.index;geo.setAttribute('position',pl.attributes.position);geo.setAttribute('uv',pl.attributes.uv);
+  const A={p:new T.InstancedBufferAttribute(new Float32Array(max*3),3),s:new T.InstancedBufferAttribute(new Float32Array(max),1),f:new T.InstancedBufferAttribute(new Float32Array(max),1),a:new T.InstancedBufferAttribute(new Float32Array(max),1),r:new T.InstancedBufferAttribute(new Float32Array(max),1),c:new T.InstancedBufferAttribute(new Float32Array(max*3),3)};
+  Object.values(A).forEach(a=>a.setUsage(T.DynamicDrawUsage));geo.setAttribute('iP',A.p);geo.setAttribute('iS',A.s);geo.setAttribute('iF',A.f);geo.setAttribute('iA',A.a);geo.setAttribute('iR',A.r);geo.setAttribute('iC',A.c);geo.instanceCount=0;
+  const tx=new T.Texture();tx.encoding=T.sRGBEncoding;const im=new Image();im.onload=()=>{tx.image=im;tx.needsUpdate=true};im.src=ctx.pic?ctx.pic(img):'img/'+img+'.webp';keep(tx);
+  const mat=keep(new T.ShaderMaterial({transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,defines:LINDEF,uniforms:{map:{value:tx},fogC:{value:new T.Color()},fogN:{value:30},fogF:{value:82}},
+   vertexShader:'attribute vec3 iP,iC;attribute float iS,iF,iA,iR;varying vec2 vU;varying float vF,vA,vD;varying vec3 vC;void main(){vec4 mv=modelViewMatrix*vec4(iP,1.);float c=cos(iR),s=sin(iR);mv.xy+=mat2(c,-s,s,c)*position.xy*iS;gl_Position=projectionMatrix*mv;vU=uv;vF=iF;vA=iA;vC=iC;vD=-mv.z;}',
+   fragmentShader:'uniform sampler2D map;uniform vec3 fogC;uniform float fogN,fogF;varying vec2 vU;varying float vF,vA,vD;varying vec3 vC;void main(){float f=floor(vF);vec2 cell=vec2(mod(f,8.),7.-floor(f/8.));vec4 t=texture2D(map,(cell+clamp(vU,.01,.99))/8.);vec3 tc=t.rgb;\n#ifdef LINOUT\n tc=pow(tc,vec3(2.2));vec3 fc=pow(fogC,vec3(2.2));\n#else\n vec3 fc=fogC;\n#endif\n float fg=smoothstep(fogN,fogF,vD);vec3 col=mix(tc*vC,fc,fg*.8);gl_FragColor=vec4(col,t.a*vA*(1.-fg*.3));}'}));
+  const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=add?7:6;keep(geo);const P=[];let host_=null;
+  return {P,add(o){if(!host_){S.add(m);host_=S}if(P.length<max)P.push(Object.assign({t:0,r:rr(0,6.28),vr:rr(-.4,.4),a:1,c:[1,1,1],drag:.6,buoy:0,grow:1,v:new T.Vector3()},o))},
+   step(dt,fn){if(m.parent!==S){S.add(m)}let n=0;for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=dt;if(q.t>q.L)P.splice(i,1)}
+    P.forEach(q=>{if(q.t<0)return;const k=q.t/q.L;if(fn)fn(q,dt);q.v.multiplyScalar(Math.pow(q.drag,dt));q.v.y+=q.buoy*dt;q.p.addScaledVector(q.v,dt);q.r+=q.vr*dt;
+     A.p.setXYZ(n,q.p.x,q.p.y,q.p.z);A.s.setX(n,q.s0*(1+q.grow*Math.sqrt(k)));A.f.setX(n,Math.min(63.99,k*64));A.a.setX(n,q.a*Math.min(1,q.t*6)*(1-Math.max(0,k-.85)/.15));A.r.setX(n,q.r);A.c.setXYZ(n,q.c[0],q.c[1],q.c[2]);n++});
+    geo.instanceCount=n;Object.values(A).forEach(a=>a.needsUpdate=true);if(S.fog){mat.uniforms.fogC.value.copy(S.fog.color);mat.uniforms.fogN.value=S.fog.near;mat.uniforms.fogF.value=S.fog.far}}}}
  /* ================= sound: everything synthesized, warm and quiet ================= */
  let AC=null,MS=null;const amb={};
  function ac(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();MS=AC.createGain();MS.gain.value=.9;const cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=3;MS.connect(cp);cp.connect(AC.destination);
@@ -3862,9 +3881,32 @@ function W2open(ctx){
  function boxSolver(boxes,r=.28){return (ox,oz,nx,nz)=>{let x=nx,z=nz;for(const b of boxes){if(b.off)continue;if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r){const dl=x-(b[0]-r),dr=(b[1]+r)-x,dn=z-(b[2]-r),df=(b[3]+r)-z,m=Math.min(dl,dr,dn,df);if(m===dl)x=b[0]-r;else if(m===dr)x=b[1]+r;else if(m===dn)z=b[2]-r;else z=b[3]+r}}return [x,z]}}
 
  /* ================= places ================= */
- let cur=null,busy=false,post=null,memOpen=false;const PL={};
+ let cur=null,busy=false,memOpen=false;const PL={};
+ const POSTV=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+ const POSTF=`uniform sampler2D tD;uniform float uT,uFold,uGl,uAsp,uFlash,uDark,uTM,uAb;uniform vec2 uC,uRes;uniform vec3 uShock,uWarm;varying vec2 vUv;
+ float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){vec2 uv=vUv;vec2 p=uv-uC;p.x*=uAsp;float r=length(p);
+  float a=uFold*2.2/(r*3.+.35);float cs=cos(a),sn=sin(a);p=mat2(cs,-sn,sn,cs)*p;p*=1.+uFold*1.3*exp(-r*1.6);vec2 u2=uC+vec2(p.x/uAsp,p.y);
+  if(uShock.z>0.){vec2 sp=uv-uShock.xy;sp.x*=uAsp;float sd=length(sp);float k=exp(-pow((sd-uShock.z)/.03,2.))*(1.-smoothstep(.2,1.6,uShock.z));u2+=sp/(sd+1e-4)*k*.02*vec2(1./uAsp,1.);}
+  if(uGl>0.){float tt=floor(uT*16.);vec2 blk=floor(uv*vec2(10.,34.));float hb=h1(blk+tt);if(hb<uGl*.55)u2.x+=(h1(blk.yx+tt)-.5)*.35*uGl;float row=floor(uv.y*90.);if(h1(vec2(row,tt))<uGl*.18)u2.x+=(h1(vec2(tt,row))-.5)*.6;if(h1(vec2(tt,3.))<uGl*.25)u2.y=fract(u2.y+(h1(vec2(tt,8.))-.5)*.2);}
+  u2=abs(mod(u2+1.,2.)-1.);vec2 d0=uv-.5;float r2=dot(d0,d0);float sp2=.006*uGl+.002*uFold+uAb*.01*r2*4.;
+  vec3 c=vec3(texture2D(tD,u2+vec2(sp2,0.)).r,texture2D(tD,u2).g,texture2D(tD,u2-vec2(sp2,0.)).b);
+  c+=uFlash*uWarm;
+  if(uTM>.5){c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),.16);c*=1.-smoothstep(.2,.8,r2)*.6;c*=1.-uDark;c=max(c,0.)*1.05;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h1(vUv*uRes+uT)-.5)*.045;}
+  else{c*=1.-smoothstep(.25,.9,r2)*.35;c*=1.-uDark;c+=(h1(vUv*uRes+uT)-.5)*.03;}
+  if(uGl>0.){float tt=floor(uT*16.);float lv=mix(64.,3.,uGl);c=floor(c*lv)/lv;vec2 bb=floor(uv*vec2(48.,27.));if(h1(bb+tt*1.7)<uGl*.12)c=h1(bb+tt)>.5?vec3(1.)-c:c*vec3(1.,.2,.25);if(h1(vec2(tt,11.))<uGl*.08)c=1.-c;c-=step(.5,fract(gl_FragCoord.y*.5))*.12*uGl;}
+  gl_FragColor=vec4(c,1.);}`;
+ const post=(()=>{const rt=new T.WebGLRenderTarget(4,4,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,type:POST?T.HalfFloatType:T.UnsignedByteType});if(!POST)rt.texture.encoding=T.sRGBEncoding;
+  const m=new T.ShaderMaterial({vertexShader:POSTV,fragmentShader:POSTF,depthTest:false,depthWrite:false,uniforms:{tD:{value:rt.texture},uT:{value:0},uFold:{value:0},uGl:{value:0},uAsp:{value:1},uC:{value:new T.Vector2(.5,.6)},uFlash:{value:0},uDark:{value:0},uTM:{value:POST?1:0},uAb:{value:0},uRes:{value:new T.Vector2(1,1)},uShock:{value:new T.Vector3(0,0,0)},uWarm:{value:new T.Color(1,.96,.9)}}});
+  const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;const sc=new T.Scene();sc.add(q);const oc=new T.OrthographicCamera(-1,1,1,-1,0,1);
+  const P={rt,m,u:m.uniforms,freeze:false,size(){const k=R.getPixelRatio();rt.setSize(Math.max(4,W*k|0),Math.max(4,H*k|0));m.uniforms.uAsp.value=W/H;m.uniforms.uRes.value.set(W*k,H*k)},
+   reset(){const u=m.uniforms;u.uFold.value=u.uGl.value=u.uFlash.value=u.uDark.value=u.uAb.value=0;u.uShock.value.set(0,0,0);u.uWarm.value.setRGB(1,.96,.9);P.freeze=false},
+   draw(fn){if(!P.freeze){R.setRenderTarget(rt);fn();R.setRenderTarget(null)}R.render(sc,oc)},dispose(){rt.dispose();m.dispose();q.geometry.dispose()}};return P})();
  function clearScene(){S.traverse(o=>{if(o.geometry&&!disp.includes(o.geometry))o.geometry.dispose()});S=new T.Scene();S.background=new T.Color(0x1b2024);hero=null;walkTo=null;pendingUse=null;markM=null}
- function go(k,o={}){try{if(cur&&cur.exit)cur.exit()}catch(e){console.error(e)}clearBal();clearScene();cur=PL[k]();cur.k=k;cam=cur.cam||camO;zoomV=cur.zoom||8;resize();if(cur.enter)cur.enter(o);if(hero)S.add(hero)}
+ /* with the HDR post the scene works in linear light: every colour written as a hex is converted once */
+ function linScene(sc){if(!POST)return;const cv2=c=>c&&c.isColor&&c.convertSRGBToLinear();if(sc.background&&sc.background.isColor)cv2(sc.background);if(sc.fog)cv2(sc.fog.color);
+  sc.traverse(o=>{if(o.isLight){cv2(o.color);if(o.groundColor)cv2(o.groundColor)}const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m._lin||m.isShaderMaterial)return;m._lin=1;cv2(m.color);cv2(m.emissive)})});inkMats.forEach(m=>{if(m._lin)return;m._lin=1;cv2(m.color);cv2(m.emissive)})}
+ function go(k,o={}){try{if(cur&&cur.exit)cur.exit()}catch(e){console.error(e)}post.reset();clearBal();clearScene();cur=PL[k]();cur.k=k;cam=cur.cam||camO;zoomV=cur.zoom||8;resize();linScene(S);if(cur.enter)cur.enter(o);if(hero){if(!hero.parent)S.add(hero);linScene(hero)}}
 
  /* ================= I. Luis's flat: one room, the TV, the sofa, the kitchen, the bathroom door, the balcony ================= */
  const box=(w,h,d,m,x=0,y=0,z=0)=>{const b=mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y+h/2,z);return b};
@@ -4020,31 +4062,12 @@ function W2open(ctx){
   if(uBlack>0.){vec2 bq=(s-uC)*vec2(1.,1.1);float br=length(bq);float R=.25*uBlack;float rim=1.-smoothstep(.0,.006,abs(br-R*1.04));if(br<R){col=vec3(.02,.02,.025);ink=0.;}col=mix(col,vec3(.9,.92,.95),rim*step(R,br)*.6);}
   vec3 c2=mix(col,vec3(.24,.26,.29),clamp(ink,0.,1.)*.75);c2*=.985+.03*h1(floor(gl_FragCoord.xy*.7));gl_FragColor=vec4(c2,1.);
  }`;
- const POSTV=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
- const POSTF=`uniform sampler2D tD;uniform float uT,uFold,uGl,uAsp,uFlash,uDark;uniform vec2 uC;varying vec2 vUv;
- float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
- void main(){vec2 uv=vUv;vec2 p=uv-uC;p.x*=uAsp;float r=length(p);
-  /* reality folding into itself around the eye */
-  float a=uFold*2.2/(r*3.+.35);float cs=cos(a),sn=sin(a);p=mat2(cs,-sn,sn,cs)*p;p*=1.+uFold*1.3*exp(-r*1.6);vec2 u2=uC+vec2(p.x/uAsp,p.y);
-  /* going bad: torn rows, displaced blocks, split colour, crushed tones */
-  if(uGl>0.){float tt=floor(uT*16.);vec2 blk=floor(uv*vec2(10.,34.));float hb=h1(blk+tt);if(hb<uGl*.55)u2.x+=(h1(blk.yx+tt)-.5)*.35*uGl;float row=floor(uv.y*90.);if(h1(vec2(row,tt))<uGl*.18)u2.x+=(h1(vec2(tt,row))-.5)*.6;
-   if(h1(vec2(tt,3.))<uGl*.25)u2.y=fract(u2.y+(h1(vec2(tt,8.))-.5)*.2);}
-  u2=abs(mod(u2+1.,2.)-1.);
-  float sp=.006*uGl+.002*uFold;vec3 c=vec3(texture2D(tD,u2+vec2(sp,0.)).r,texture2D(tD,u2).g,texture2D(tD,u2-vec2(sp,0.)).b);
-  if(uGl>0.){float tt=floor(uT*16.);float lv=mix(64.,3.,uGl);c=floor(c*lv)/lv;vec2 bb=floor(uv*vec2(48.,27.));if(h1(bb+tt*1.7)<uGl*.12)c=h1(bb+tt)>.5?vec3(1.)-c:c*vec3(1.,.2,.25);if(h1(vec2(tt,11.))<uGl*.08)c=1.-c;
-   float sc=step(.5,fract(gl_FragCoord.y*.5))*.12*uGl;c-=sc;}
-  
-  c=mix(c,vec3(1.),uFlash);c=mix(c,vec3(0.),uDark);gl_FragColor=vec4(c,1.);}`;
- function makePost(){const rt=new T.WebGLRenderTarget(4,4,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});rt.texture.encoding=T.sRGBEncoding;
-  const m=new T.ShaderMaterial({vertexShader:POSTV,fragmentShader:POSTF,depthTest:false,depthWrite:false,uniforms:{tD:{value:rt.texture},uT:{value:0},uFold:{value:0},uGl:{value:0},uAsp:{value:1},uC:{value:new T.Vector2(.5,.6)},uFlash:{value:0},uDark:{value:0}}});
-  const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;const sc=new T.Scene();sc.add(q);const oc=new T.OrthographicCamera(-1,1,1,-1,0,1);
-  const P={rt,m,u:m.uniforms,size(){const k=R.getPixelRatio();rt.setSize(W*k|0,H*k|0);m.uniforms.uAsp.value=W/H},freeze:false,render(){if(!P.freeze){R.setRenderTarget(rt);R.render(S,cam);R.setRenderTarget(null)}R.render(sc,oc)},dispose(){rt.dispose();m.dispose();q.geometry.dispose()}};P.size();return P}
  PL.balcony=()=>{const P={walk:false,cam:camP,uses:[]};S.background=new T.Color(0x9fa5aa);S.fog=new T.Fog(0xa3a8ac,110,1500);
   S.add(new T.HemisphereLight(0xc4cbd1,0x4a4642,.95));{const d=new T.DirectionalLight(0xf0dcc4,.8);d.position.set(-300,260,120);S.add(d)}
   const EY=1.62;camP.position.set(0,EY,0);let yaw=.08,pitch=.06,yawT=yaw,pitchT=pitch;
   let looked=false;P.look=(dx,dy)=>{looked=true;yawT=cl(yawT-dx*.0042,-1.0,1.0);pitchT=cl(pitchT-dy*.0032,-.45,.75)};
   /* the sky dome */
-  const sky=mesh(new T.SphereGeometry(1500,48,32),keep(new T.ShaderMaterial({vertexShader:SKYV,fragmentShader:SKYF,side:T.BackSide,depthWrite:false,
+  const sky=mesh(new T.SphereGeometry(1500,48,32),keep(new T.ShaderMaterial({vertexShader:SKYV,fragmentShader:cs(SKYF),defines:LINDEF,side:T.BackSide,depthWrite:false,
    uniforms:{uT:{value:0},uHair:{value:0},uCrack:{value:0},uMoonC:{value:0},uSph:{value:0},uDNA:{value:0},uBlack:{value:0},uShard:{value:0},uC:{value:new T.Vector2(.26,.44)},uMoon:{value:new T.Vector2(-.5,.4)},uS1:{value:new T.Vector2(-.14,.56)},uS2:{value:new T.Vector2(.52,.54)},uImp:{value:new T.Vector2(.06,.2)}}})));
   sky.renderOrder=-1;S.add(sky);const SU=sky.material.uniforms;
   /* the city, all in one instanced mesh of inked blocks, down a long straight avenue to the volcano */
@@ -4062,23 +4085,33 @@ function W2open(ctx){
   /* the balcony in front of his eyes */
   const fg=new T.Group();S.add(fg);const dk=ink({col:0x2b2e32,rough:.5,metal:.4}),gr=ink({col:0x6f7477});
   fg.add(box(3.4,.08,.08,dk,0,1.02,-.95));for(let i=0;i<=17;i++)fg.add(box(.03,1.02,.03,dk,-1.7+i*.2,0,-.95));fg.add(box(3.6,.14,1.4,gr,0,-.14,-.3));for(const s of[-1,1]){fg.add(box(.08,.08,1.2,dk,s*1.7,1.02,-.35));for(let i=0;i<6;i++)fg.add(box(.03,1.02,.03,dk,s*1.7,0,-.95+i*.2))}
-  /* the cigar-shaped object and its inked trail */
-  const cig=new T.Group();const cb=mesh(T.CapsuleGeometry?new T.CapsuleGeometry(5,34,6,14):new T.CylinderGeometry(5,5,40,14),ink({col:0x3b3d40,rough:.35,metal:.6}));cb.rotation.z=Math.PI/2;ol(cb,.9);cig.add(cb);for(const x of[-10,0,10]){const r=mesh(new T.TorusGeometry(5.2,.7,6,16),dk);r.rotation.y=Math.PI/2;r.position.x=x;cig.add(r)}cig.visible=false;S.add(cig);
-  const puffG=keep(new T.SphereGeometry(1,12,9)),puffM=ink({col:0xa8a9a8,rough:1});const puffs=[];
+  /* the cigar-shaped object: dark metal, a hot nose, a trail of fire and smoke */
+  const cig=new T.Group();const cm2=ink({col:0x2c2e31,rough:.28,metal:.85});const cb=mesh(new T.CylinderGeometry(4.6,4.6,30,20),cm2);cb.rotation.z=Math.PI/2;cig.add(cb);
+  for(const s2 of[-1,1]){const cp=mesh(new T.SphereGeometry(4.6,20,12),cm2);cp.position.x=s2*15;cig.add(cp)}for(const x of[-9,0,9]){const r=mesh(new T.TorusGeometry(4.75,.45,6,24),ink({col:0x1a1b1d,metal:.6,rough:.4}));r.rotation.y=Math.PI/2;r.position.x=x;cig.add(r)}
+  const nose=mesh(new T.SphereGeometry(5.1,16,10),keep(new T.MeshBasicMaterial({color:new T.Color(4,1.6,.5),transparent:true,opacity:.85,depthWrite:false})));nose.position.x=-15;cig.add(nose);cig.visible=false;S.add(cig);
   const C0=new T.Vector3(900,900,-1500);
-  /* the mushroom cloud, built like the comic's: a cauliflower cap, a column, stacked rings and the base surge */
-  const mush=new T.Group();mush.position.copy(TOP);mush.visible=false;S.add(mush);const mm=ink({col:0x8e8a84,rough:1,emi:0x24140c}),mmD=ink({col:0x6c6864,rough:1,emi:0x1e0f08});
-  const cap=new T.Group();mush.add(cap);for(let i=0;i<46;i++){const a=rn()*Math.PI*2,rr2=Math.pow(rn(),.6)*60,y=rs(-8,24)*(1-rr2/80);const b=ol(new T.Mesh(puffG,i%3?mm:mmD),.035);b.scale.setScalar(rs(12,24));b.position.set(Math.cos(a)*rr2,y+(60-rr2)*.35,Math.sin(a)*rr2);cap.add(b)}
-  const col=new T.Group();mush.add(col);for(let i=0;i<16;i++){const b=ol(new T.Mesh(puffG,i%2?mm:mmD),.04);b.scale.set(rs(12,18),14,rs(12,18));b.position.set(rs(-4,4),i*12,rs(-4,4));col.add(b)}
-  const rings=[];for(let i=0;i<3;i++){const r=mesh(new T.TorusGeometry(46+i*14,6+i*2,8,40),mm);ol(r,.8);r.rotation.x=Math.PI/2;r.position.y=50+i*45;mush.add(r);rings.push(r)}
-  const surge=mesh(new T.TorusGeometry(120,22,8,48),mmD);ol(surge,1.5);surge.rotation.x=Math.PI/2;surge.position.y=-VH+20;mush.add(surge);
-  const shock=mesh(new T.RingGeometry(.9,1,96),keep(new T.MeshBasicMaterial({color:0xd9d6cf,transparent:true,side:T.DoubleSide,depthWrite:false})));shock.rotation.x=-Math.PI/2;shock.position.set(VX,GY+.5,VZ);shock.visible=false;S.add(shock);
-  post=makePost();
-  let t=0,ev=0,shake=0,boomL=null,trrL=null;const E=[];const at=(s,f)=>E.push([s,f]);
+  /* the explosion is made of real smoke and fire, as in Instinto Androide: animated sprites lit by the blast */
+  const FIRE=flipSys('fx_fire',mob?160:360,true),SMOKE=flipSys('fx_smoke',mob?380:900,false);
+  const boomL=new T.PointLight(0xff9a50,0,4200,1);boomL.position.copy(TOP).add(new T.Vector3(0,60,0));S.add(boomL);
+  const lava=mesh(new T.TorusGeometry(46,9,8,40),keep(new T.MeshBasicMaterial({color:new T.Color(3,.9,.25),transparent:true,opacity:0,depthWrite:false})));lava.rotation.x=Math.PI/2;lava.position.copy(TOP).add(new T.Vector3(0,-6,0));S.add(lava);
+  const shock=mesh(new T.RingGeometry(.92,1,96),keep(new T.MeshBasicMaterial({color:0xe9e3d8,transparent:true,side:T.DoubleSide,depthWrite:false})));shock.rotation.x=-Math.PI/2;shock.position.set(VX,GY+.5,VZ);shock.visible=false;S.add(shock);
+  const WARM=[1.5,.78,.42],GREY=[.6,.585,.56];
+  const smoke=(o)=>SMOKE.add(Object.assign({t:0,L:rs(10,16),s0:rs(30,55),grow:1.5,drag:.55,buoy:0,c:WARM.slice(),warmT:rs(1.5,3.5)},o));
+  /* how each puff moves: the column climbs, the cap spreads and rolls, rings stay flat, the surge runs over the ground */
+  let capH=140;
+  const stepSmoke=(q,dt)=>{const rel=q.p.y-TOP.y;if(q.m==='col'){if(rel>capH){q.m='cap';const rx=q.p.x-TOP.x,rz=q.p.z-TOP.z,rl=Math.hypot(rx,rz)||1;q.v.set(rx/rl*rs(25,55),q.v.y*.25,rz/rl*rs(25,55))}}
+   if(q.m==='cap'){const rx=q.p.x-TOP.x,rz=q.p.z-TOP.z,rl=Math.hypot(rx,rz)||1;if(rl>90){q.v.y-=dt*14;q.v.x-=rx/rl*dt*10;q.v.z-=rz/rl*dt*10}}
+   const k=Math.min(1,q.t/q.warmT);for(let i=0;i<3;i++)q.c[i]=lerp(WARM[i],GREY[i],k)*(q.m==='surge'?1.05:q.m==='cap'?1.08:.92)};
+  let t=0,ev=0,shake=0,emit=false,emitF=false;const E=[];const at=(s,f)=>E.push([s,f]);
   at(.2,()=>{bed('wind');say('Arrastra para mirar alrededor.',5000)});
-  at(4,()=>{cig.visible=true;whistle(6.4);say('',1)});
-  at(10.4,()=>{cig.visible=false;boom(1);post.u.uFlash.value=1;shake=1.4;mush.visible=true;mush.scale.setScalar(.01);shock.visible=true;});
+  at(4,()=>{cig.visible=true;whistle(6.4);hush()});
+  at(10.4,()=>{cig.visible=false;boom(1);post.u.uFlash.value=1.4;post.u.uWarm.value.setRGB(1,.82,.6);post.u.uAb.value=1.4;shake=1.6;shock.visible=true;emit=emitF=true;boomL.intensity=2.4;lava.material.opacity=1;
+   for(let i=0;i<(mob?40:80);i++){const a=rn()*6.28,r=rs(0,40);FIRE.add({p:TOP.clone().add(new T.Vector3(Math.cos(a)*r,rs(-5,40),Math.sin(a)*r)),v:new T.Vector3(Math.cos(a)*rs(10,50),rs(40,130),Math.sin(a)*rs(10,50)),s0:rs(50,110),grow:1.2,L:rs(1.6,3.2),t:-rs(0,.3),drag:.35,buoy:30,c:[1,.55,.3]})}
+   for(let i=0;i<(mob?50:110);i++){const a=rn()*6.28;smoke({m:'surge',p:new T.Vector3(VX+Math.cos(a)*rs(120,200),GY+rs(10,40),VZ+Math.sin(a)*rs(120,200)),v:new T.Vector3(Math.cos(a)*rs(90,180),rs(4,14),Math.sin(a)*rs(90,180)),s0:rs(45,90),drag:.6,L:rs(9,14),warmT:rs(.6,1.5),t:-rs(0,.6)})}});
+  at(13,()=>{for(let i=0;i<(mob?22:44);i++){const a=i/(mob?22:44)*6.28;smoke({m:'ring',p:TOP.clone().add(new T.Vector3(Math.cos(a)*70,150,Math.sin(a)*70)),v:new T.Vector3(Math.cos(a)*22,6,Math.sin(a)*22),s0:rs(28,40),drag:.75,L:rs(9,12),warmT:.8})}});
+  at(15.5,()=>{for(let i=0;i<(mob?18:36);i++){const a=i/(mob?18:36)*6.28;smoke({m:'ring',p:TOP.clone().add(new T.Vector3(Math.cos(a)*60,230,Math.sin(a)*60)),v:new T.Vector3(Math.cos(a)*18,5,Math.sin(a)*18),s0:rs(24,36),drag:.75,L:rs(8,11),warmT:.6})}});
   at(14.2,()=>{rumble(5,.55);shake=Math.max(shake,.9);});
+  at(16,()=>{emitF=false});at(21,()=>{emit=false});
   at(19,()=>{shatter(.8);rumble(3,.3)});
   at(24.5,()=>{shatter(.5)});
   at(27,()=>{zap(1.4,.18)});at(29.5,()=>zap(2.2,.25));at(32.5,()=>zap(2.4,.28));
@@ -4086,33 +4119,35 @@ function W2open(ctx){
   at(41.5,()=>{rot(4.8);bedOff(.4)});
   at(46.8,()=>{post.u.uDark.value=1;fade.classList.add('on')});
   at(47.6,()=>{go('red')});
+  P.needPost=true;
   P.enter=()=>{camP.position.set(0,EY,0);resize();setTimeout(()=>fade.classList.remove('on'),200);subEl.textContent=''};
-  P.exit=()=>{if(post){post.dispose();post=null}};
-  const tmpV=new T.Vector3();
+  P.exit=()=>{};
+  const tmpV=new T.Vector3(),pv=new T.Vector3();let emAcc=0,fAcc=0,trAcc=0;
   P.update=(dt)=>{t+=dt;while(ev<E.length&&t>=E[ev][0]){E[ev][1]();ev++}
    SU.uT.value=t;
    yaw=lerp(yaw,yawT,1-Math.exp(-dt*6));pitch=lerp(pitch,pitchT,1-Math.exp(-dt*6));
    shake=Math.max(0,shake-dt*.45);const sx=(Math.random()-.5)*shake*.03,sy=(Math.random()-.5)*shake*.03;
    camP.rotation.set(pitch+sy,yaw+sx,0,'YXZ');sky.position.copy(camP.position);
-   /* the cigar falls along a curve into the crater */
-   if(cig.visible){const u=cl((t-4)/6.4,0,1),e=u*u;const p=new T.Vector3().lerpVectors(C0,TOP,e);p.y+=Math.sin(u*Math.PI)*160*(1-u);const prev=cig.position.clone();cig.position.copy(p);if(u>.01){tmpV.subVectors(p,prev);cig.lookAt(p.clone().add(tmpV));cig.rotateY(Math.PI/2)}
-    if(Math.random()<dt*28){const b=new T.Mesh(puffG,puffM);b.position.copy(p).add(new T.Vector3(rs(-4,4),rs(-4,4),rs(-4,4)));b.userData={t:0,s:rs(4,9)};S.add(b);puffs.push(b)}}
-   for(let i=puffs.length-1;i>=0;i--){const b=puffs[i];b.userData.t+=dt;const k=b.userData.t;b.scale.setScalar(b.userData.s*(1+k*.6));if(k>7){S.remove(b);puffs.splice(i,1)}}
-   /* the explosion grows, the shock ring runs out over the city */
-   post.u.uFlash.value=Math.max(0,post.u.uFlash.value-dt*1.1);
-   if(mush.visible){const k=cl((t-10.4)/7,0,1),e=1-Math.pow(1-k,3);mush.scale.setScalar(Math.max(.01,e*1.15));cap.position.y=VH*.15+e*190;col.scale.y=.3+e*1.1;rings.forEach((r,i)=>{r.position.y=40+i*40*e+e*40;r.scale.setScalar(.6+e*.6+Math.sin(t*.6+i)*.02)});cap.rotation.y+=dt*.05;surge.scale.setScalar(.4+e)}
-   if(shock.visible){const k=(t-10.4)*260;shock.scale.setScalar(k);shock.material.opacity=Math.max(0,1-k/1100);if(k>1200)shock.visible=false}
+   /* the cigar falls along a curve into the crater, burning */
+   if(cig.visible){const u=cl((t-4)/6.4,0,1),e=u*u;const p=new T.Vector3().lerpVectors(C0,TOP,e);p.y+=Math.sin(u*Math.PI)*160*(1-u);pv.copy(cig.position);cig.position.copy(p);if(u>.01){tmpV.subVectors(p,pv);cig.lookAt(p.clone().add(tmpV));cig.rotateY(Math.PI/2)}
+    nose.material.opacity=.5+.4*Math.random();trAcc+=dt*(mob?16:30);while(trAcc>1){trAcc--;const back=tmpV.clone().normalize().multiplyScalar(-rs(10,22));FIRE.add({p:p.clone().add(back),v:back.clone().multiplyScalar(.5),s0:rs(12,22),grow:.8,L:rs(.4,.8),drag:.3,buoy:0,c:[1,.6,.3]});smoke({m:'trail',p:p.clone().add(back).add(new T.Vector3(rs(-3,3),rs(-3,3),rs(-3,3))),v:new T.Vector3(0,rs(1,4),0),s0:rs(14,24),grow:2.2,L:rs(5,8),drag:.5,warmT:.5})}}
+   /* the column keeps feeding the cloud for a while after the blast */
+   capH=140+sm(10.4,20,t)*220;
+   if(emit){emAcc+=dt*(mob?16:34);while(emAcc>1){emAcc--;const a=rn()*6.28,r=rs(0,22);smoke({m:'col',p:TOP.clone().add(new T.Vector3(Math.cos(a)*r,rs(0,20),Math.sin(a)*r)),v:new T.Vector3(rs(-6,6),rs(70,120),rs(-6,6)),drag:.9,s0:rs(32,52)})}}
+   if(emitF){fAcc+=dt*(mob?8:18);while(fAcc>1){fAcc--;const a=rn()*6.28;FIRE.add({p:TOP.clone().add(new T.Vector3(Math.cos(a)*rs(0,30),rs(0,30),Math.sin(a)*rs(0,30))),v:new T.Vector3(rs(-10,10),rs(50,100),rs(-10,10)),s0:rs(35,70),grow:1,L:rs(1,2),drag:.5,buoy:20,c:[1,.5,.25]})}}
+   FIRE.step(dt);SMOKE.step(dt,stepSmoke);
+   boomL.intensity=Math.max(0,boomL.intensity-dt*.5)+(emitF?.35+Math.random()*.2:0);lava.material.opacity=Math.max(.25*(t>10.4?1:0),lava.material.opacity-dt*.3);
+   post.u.uFlash.value=Math.max(0,post.u.uFlash.value-dt*1.2);post.u.uAb.value=Math.max(0,post.u.uAb.value-dt*.6);
+   if(shock.visible){const k=(t-10.4)*260;shock.scale.setScalar(k);shock.material.opacity=Math.max(0,.8-k/1200);if(k>1200)shock.visible=false;
+    tmpV.copy(TOP).project(camP);post.u.uShock.value.set(tmpV.x*.5+.5,tmpV.y*.5+.5,(t-10.4)*.45)}else post.u.uShock.value.z=0;
    /* the sky gathers into itself and breaks like glass; the moon cracks; two black spheres; DNA lightning; the black sphere */
    SU.uHair.value=sm(14,22,t)*1;SU.uCrack.value=sm(19,30,t)*.75+sm(36,42,t)*.6;SU.uShard.value=sm(19,30,t)+sm(36,44,t)*3;SU.uMoonC.value=sm(24.5,26.5,t);SU.uSph.value=sm(25.5,28.5,t);SU.uDNA.value=sm(27,29.5,t)*(1-sm(36,38,t));
    SU.uBlack.value=sm(35.5,41.5,t)*1.1;
-   const fold=sm(36,44,t);post.u.uFold.value=fold*1.4;post.u.uGl.value=sm(41.5,46.5,t);post.u.uT.value=t;
-   /* the eye's place on screen, for the fold */
+   const fold=sm(36,44,t);post.u.uFold.value=fold*1.4;post.u.uGl.value=sm(41.5,46.5,t);
    const C=SU.uC.value;tmpV.set(Math.sin(C.x)*Math.cos(C.y),Math.sin(C.y),-Math.cos(C.x)*Math.cos(C.y)).multiplyScalar(100).add(camP.position).project(camP);post.u.uC.value.set(tmpV.x*.5+.5,tmpV.y*.5+.5);
-   /* going bad: some frames simply stop updating */
    post.freeze=post.u.uGl.value>.15&&Math.random()<post.u.uGl.value*.45;
    if(!looked&&t>15&&t<26)pitchT=lerp(pitchT,.3,1-Math.exp(-dt*.7));
    if(t>40&&t<41){pitchT=lerp(pitchT,.45,dt*.8);yawT=lerp(yawT,C.x,dt*.8)}};
-  P.render=()=>post.render();
   return P};
 
  /* ================= III. the red dimension: the strange trees and the five bowls ================= */
@@ -4139,7 +4174,7 @@ function W2open(ctx){
  PL.red=()=>{const P={walk:true,zoom:mob?6:6.8,speed:2.5,uses:[]};S.background=new T.Color(0x9e9a93);S.fog=new T.Fog(0x9e9a93,55,95);
   S.add(new T.HemisphereLight(0xd8d0c6,0x5a2a24,.7));const sl=sun(0xffe6cc,1.1,new T.Vector3(.5,1,.3),14);
   const rips=[];for(let i=0;i<8;i++)rips.push(new T.Vector4(0,0,-9,0));let ripI=0;const addRip=(x,z)=>{rips[ripI].set(x,z,clock,1);ripI=(ripI+1)%8};
-  const gm=keep(new T.ShaderMaterial({vertexShader:REDV,fragmentShader:REDF,uniforms:{uT:{value:0},uRip:{value:rips}}}));const gnd=mesh(new T.PlaneGeometry(90,80),gm);gnd.rotation.x=-Math.PI/2;S.add(gnd);const sc=mesh(new T.PlaneGeometry(90,80),keep(new T.ShadowMaterial({opacity:.28})));sc.rotation.x=-Math.PI/2;sc.position.y=.005;sc.castShadow=false;S.add(sc);
+  const gm=keep(new T.ShaderMaterial({vertexShader:REDV,fragmentShader:cs(REDF),defines:LINDEF,uniforms:{uT:{value:0},uRip:{value:rips}}}));const gnd=mesh(new T.PlaneGeometry(90,80),gm);gnd.rotation.x=-Math.PI/2;S.add(gnd);const sc=mesh(new T.PlaneGeometry(90,80),keep(new T.ShadowMaterial({opacity:.28})));sc.rotation.x=-Math.PI/2;sc.position.y=.005;sc.castShadow=false;S.add(sc);
   const stemM=ink({col:0x1d1b1b,rough:.5}),dropM=ink({col:0x1a1717,rough:.15,metal:.3}),ringM=keep(new T.MeshBasicMaterial({color:0x2a2626}));
   const balls=[];const dropG=keep(new T.LatheGeometry([[0,-.35],[.16,-.3],[.24,-.15],[.24,0],[.16,.2],[.06,.42],[.012,.6]].map(([r,y])=>new T.Vector2(r,y)),14));
   /* a strange tree: a long black stem from a black drop sunk in the red, a green striped sphere, often a thin ring around it like a brim */
@@ -4314,7 +4349,7 @@ function W2open(ctx){
   const world=new T.Group();S.add(world);
   /* the ground: salt, wet in patches, a mirror of water in the crater */
   const rips=[];for(let i=0;i<8;i++)rips.push(new T.Vector4(0,0,-9,0));let ripI=0,clock=0,lastRip=0;const addRip=(x,z)=>{rips[ripI].set(x,z,clock,1);ripI=(ripI+1)%8};
-  const gm=keep(new T.ShaderMaterial({vertexShader:SALTV,fragmentShader:SALTF,transparent:true,depthWrite:true,uniforms:{uT:{value:0},uRip:{value:rips},uSky:{value:new T.Vector3(.86,.89,.92)},uRes:{value:new T.Vector2(1,1)},uHz:{value:.74}}}));
+  const gm=keep(new T.ShaderMaterial({vertexShader:SALTV,fragmentShader:cs(SALTF),defines:LINDEF,transparent:true,depthWrite:true,uniforms:{uT:{value:0},uRip:{value:rips},uSky:{value:new T.Vector3(.86,.89,.92)},uRes:{value:new T.Vector2(1,1)},uHz:{value:.74}}}));
   const gnd=mesh(new T.PlaneGeometry(140,140),gm);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=false;S.add(gnd);const sc=mesh(new T.PlaneGeometry(140,140),keep(new T.ShadowMaterial({opacity:.18})));sc.rotation.x=-Math.PI/2;sc.position.y=.004;sc.castShadow=false;S.add(sc);
   S.add(new T.HemisphereLight(0xe6ebef,0x8a8f94,.85));const sl=sun(0xfff4e6,.9,new T.Vector3(-.4,1,.6),14);
   /* the dark-crystal tree: a twisting trunk leaning up and to the left, a mass of tangled roots on the right */
@@ -4339,8 +4374,8 @@ function W2open(ctx){
   const mt=mountTex();const mtn=mesh(new T.PlaneGeometry(4.6,.44),keep(new T.MeshBasicMaterial({map:mt,transparent:true,opacity:.9,depthWrite:false})));mtn.position.set(0,HZ+.2,0);back.add(mtn);
   const sunM=keep(new T.MeshBasicMaterial({color:0xa83a3c,transparent:true,opacity:.8,depthWrite:false})),sunR=keep(new T.MeshBasicMaterial({color:0xd98a86,transparent:true,opacity:.35,depthWrite:false})),stM=keep(new T.MeshBasicMaterial({color:0x2e2f36}));
   for(const [x,y,r] of[[-1.5,.24,.045],[-1.15,.31,.036],[-.55,.21,.052],[.05,.29,.04],[.62,.2,.048],[1.05,.27,.032],[1.45,.23,.042]]){const st=mesh(new T.PlaneGeometry(.006,y),stM);st.position.set(x,HZ+y/2-.02,.1);back.add(st);const sn=mesh(new T.CircleGeometry(r,40),sunM);sn.position.set(x,HZ+y,.2);back.add(sn);const hl=mesh(new T.RingGeometry(r*.5,r*.66,32,1,.5,1.2),sunR);hl.position.set(x,HZ+y,.25);back.add(hl)}
-  const dtx=ctex(doodles());dtx.wrapS=dtx.wrapT=T.RepeatWrapping;const tm=keep(new T.ShaderMaterial({vertexShader:TORV,fragmentShader:TORF,transparent:true,depthWrite:false,uniforms:{uMap:{value:dtx},uT:{value:0}}}));
-  const tor=mesh(new T.TorusGeometry(.62,.22,40,96),tm);tor.position.set(.95,1.0,-2);BD.add(tor);
+  const dtx=ctex(doodles());dtx.wrapS=dtx.wrapT=T.RepeatWrapping;const tm=keep(new T.ShaderMaterial({vertexShader:TORV,fragmentShader:cs(TORF),defines:LINDEF,transparent:true,depthWrite:false,uniforms:{uMap:{value:dtx},uT:{value:0}}}));
+  const tor=mesh(new T.TorusGeometry(.62,.22,40,96),tm);tor.position.set(.95,1.0,-2);BD.add(tor);linScene(BD);
   /* ladybugs: in the same bluish monochrome */
   const lbM=ink({col:0xaab6c2,rough:.4}),lbD=ink({col:0x56626e,rough:.5});const lbs=[];
   const lbGeo=keep(new T.SphereGeometry(.16,14,8,0,Math.PI*2,0,Math.PI/2)),lbHead=keep(new T.SphereGeometry(.08,10,8)),lbSpot=keep(new T.SphereGeometry(.035,6,6));
@@ -4398,10 +4433,10 @@ function W2open(ctx){
   if(cam===camO&&cur){const D=cur.dir||ISO;if(cur.focus&&cur.focus())camT.copy(cur.focus());else if(hero)camT.copy(hero.position).setY(0);camTS.lerp(camT,1-Math.exp(-dt*3.5));camO.position.copy(camTS).addScaledVector(D,60);camO.lookAt(camTS);inkMats.forEach(m=>m.uniforms.uCam.value.copy(D))}
   if(markM&&markM.visible){markM.userData.t+=dt;const k=markM.userData.t;markM.scale.setScalar(1+k*1.5);markM.material.opacity=Math.max(0,1-k*2);if(k>.5)markM.visible=false}
   placeBal();
-  try{if(cur&&cur.render)cur.render();else R.render(S,cam)}catch(e){if(!frame.err2){frame.err2=1;console.error(e);say('Error de dibujo: '+(e&&e.message||e),0)}}}
+  post.u.uT.value=clock;try{const fn=()=>{if(cur&&cur.render)cur.render();else R.render(S,cam)};if(POST||(cur&&cur.needPost))post.draw(fn);else fn()}catch(e){if(!frame.err2){frame.err2=1;console.error(e);say('Error de dibujo: '+(e&&e.message||e),0)}}}
  function close(){if(!alive)return;alive=false;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',resize);
   try{if(cur&&cur.exit)cur.exit()}catch(e){}bedOff(.3);staticOff();if(AC){const a=AC;setTimeout(()=>{try{a.close()}catch(e){}},700)}clearBal();memEl.querySelectorAll('video').forEach(v=>v.pause());
-  host.classList.add('out');setTimeout(()=>{host.remove();try{R.dispose();disp.forEach(d=>d&&d.dispose&&d.dispose())}catch(e){}},450);ctx.closed&&ctx.closed()}
+  host.classList.add('out');setTimeout(()=>{host.remove();try{post.dispose();R.dispose();disp.forEach(d=>d&&d.dispose&&d.dispose())}catch(e){}},450);ctx.closed&&ctx.closed()}
  $('.w0-x').addEventListener('click',close);
  window.__w2={go:k=>go(k),cur:()=>cur,hero:()=>hero,skip:s=>{if(cur&&cur.k==='balcony')for(let i=0;i<s*30;i++)cur.update(1/30,0)}};
  resize();go(ctx.start||'flat');raf=requestAnimationFrame(frame);
