@@ -3906,7 +3906,7 @@ function W2open(ctx){
  /* with the HDR post the scene works in linear light: every colour written as a hex is converted once */
  function linScene(sc){if(!POST)return;const cv2=c=>c&&c.isColor&&c.convertSRGBToLinear();if(sc.background&&sc.background.isColor)cv2(sc.background);if(sc.fog)cv2(sc.fog.color);
   sc.traverse(o=>{if(o.isLight){cv2(o.color);if(o.groundColor)cv2(o.groundColor)}const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m._lin||m.isShaderMaterial)return;m._lin=1;cv2(m.color);cv2(m.emissive)})});inkMats.forEach(m=>{if(m._lin)return;m._lin=1;cv2(m.color);cv2(m.emissive)})}
- function go(k,o={}){try{if(cur&&cur.exit)cur.exit()}catch(e){console.error(e)}post.reset();clearBal();clearScene();cur=PL[k]();cur.k=k;cam=cur.cam||camO;zoomV=cur.zoom||8;resize();linScene(S);if(cur.enter)cur.enter(o);if(hero){if(!hero.parent)S.add(hero);linScene(hero)}}
+ function go(k,o={}){if(cur)cur.done=true;try{if(cur&&cur.exit)cur.exit()}catch(e){console.error(e)}post.reset();clearBal();clearScene();cur=PL[k]();cur.k=k;cam=cur.cam||camO;zoomV=cur.zoom||8;resize();linScene(S);if(cur.enter)cur.enter(o);if(hero){if(!hero.parent)S.add(hero);linScene(hero)}}
 
  /* ================= I. Luis's flat: one room, the TV, the sofa, the kitchen, the bathroom door, the balcony ================= */
  const box=(w,h,d,m,x=0,y=0,z=0)=>{const b=mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y+h/2,z);return b};
@@ -4118,12 +4118,12 @@ function W2open(ctx){
   at(36.5,()=>{rumble(5,.45);swoosh(4,false)});
   at(41.5,()=>{rot(4.8);bedOff(.4)});
   at(46.8,()=>{post.u.uDark.value=1;fade.classList.add('on')});
-  at(47.6,()=>{go('red')});
+  at(47.6,()=>{P.done=true;setTimeout(()=>go('red'),0)});
   P.needPost=true;
   P.enter=()=>{camP.position.set(0,EY,0);resize();setTimeout(()=>fade.classList.remove('on'),200);subEl.textContent=''};
   P.exit=()=>{};
   const tmpV=new T.Vector3(),pv=new T.Vector3();let emAcc=0,fAcc=0,trAcc=0;
-  P.update=(dt)=>{t+=dt;while(ev<E.length&&t>=E[ev][0]){E[ev][1]();ev++}
+  P.update=(dt)=>{if(P.done)return;t+=dt;while(ev<E.length&&t>=E[ev][0]){E[ev][1]();ev++;if(P.done)return}
    SU.uT.value=t;
    yaw=lerp(yaw,yawT,1-Math.exp(-dt*6));pitch=lerp(pitch,pitchT,1-Math.exp(-dt*6));
    shake=Math.max(0,shake-dt*.45);const sx=(Math.random()-.5)*shake*.03,sy=(Math.random()-.5)*shake*.03;
@@ -4428,7 +4428,8 @@ function W2open(ctx){
   /* keep it fluid on phones: if frames are slow early on, draw fewer pixels */
   if(now-t0>1500&&tier<2){slow=slow*.95+(ms>(mob?30:36)?1:0)*.05;if(slow>.5){tier++;slow=0;DPR=Math.max(.75,DPR*.8);R.setPixelRatio(DPR);inkMats.forEach(m=>m.uniforms.uPx.value=DPR);resize()}}
   if(!memOpen&&!busy)stepHero(dt,clock);else if(hero)animPerson(hero,ph,0,clock);
-  try{if(cur&&cur.update)cur.update(dt,clock)}catch(e){if(!frame.err){frame.err=1;console.error(e);say('Error: '+(e&&e.message||e),0)}}
+  if(cur&&!cur.needPost)post.freeze=false;
+  try{if(cur&&cur.update&&!cur.done)cur.update(dt,clock)}catch(e){if(!frame.err){frame.err=1;console.error(e);say('Error: '+(e&&e.message||e),0)}}
   if(mob)joyEl.hidden=!(cur&&cur.walk)||memOpen;
   if(cam===camO&&cur){const D=cur.dir||ISO;if(cur.focus&&cur.focus())camT.copy(cur.focus());else if(hero)camT.copy(hero.position).setY(0);camTS.lerp(camT,1-Math.exp(-dt*3.5));camO.position.copy(camTS).addScaledVector(D,60);camO.lookAt(camTS);inkMats.forEach(m=>m.uniforms.uCam.value.copy(D))}
   if(markM&&markM.visible){markM.userData.t+=dt;const k=markM.userData.t;markM.scale.setScalar(1+k*1.5);markM.material.opacity=Math.max(0,1-k*2);if(k>.5)markM.visible=false}
