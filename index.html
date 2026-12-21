@@ -102,6 +102,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #2338c9;outline-
 .w2-cap.on{opacity:.95;transform:translate(-50%,0)}.w2-cap b{font-weight:600;color:#f0cfae}.w2-cap i{opacity:.7}
 .w2 .w0-hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 18px)!important;font-size:13px;padding:7px 14px;background:rgba(10,10,12,.34);white-space:normal;max-width:82vw;text-align:center;opacity:0}.w2 .w0-hint.on{opacity:.85}
 .w0-touch .w2-cap{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
+.w2-go{position:absolute;inset:0;z-index:8;display:grid;place-content:center;gap:10px;text-align:center;background:radial-gradient(ellipse at center,rgba(40,0,0,.55),rgba(0,0,0,.85));color:#f3ece2;pointer-events:none;opacity:0}.w2-go[hidden]{display:none}.w2-go.on{animation:w2go 2.5s ease forwards}
+.w2-go b{font:900 clamp(34px,7vw,76px)/1 Inter,system-ui,sans-serif;letter-spacing:.12em;color:#e8483a;text-shadow:0 0 24px rgba(232,72,58,.5)}.w2-go i{font:400 clamp(15px,2vw,20px) Inter,system-ui,sans-serif;font-style:normal;opacity:.9}.w2-go small{font:400 12px Inter,system-ui,sans-serif;opacity:.5;letter-spacing:.1em;text-transform:uppercase}
+@keyframes w2go{0%{opacity:0;transform:scale(1.06)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:1}}
 .w2-brk{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
 .w2-gl{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid rgba(255,245,230,.28);background:rgba(10,10,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#f1ebe1;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}.w2-gl[hidden]{display:none}.w2-gl svg{width:34px;height:14px}.w2.glass-v .w2-gl{background:#f1efe9;color:#0c0c0c}
 .w2.glass>canvas:first-of-type{filter:grayscale(1) contrast(1.5) brightness(1.04)}
@@ -4660,7 +4663,9 @@ function W2open(ctx){
   im.visible=false;S.add(im);glBuild.push(on=>{im.visible=on});return im}
  const V3=(x,y,z)=>new T.Vector3(x,y,z);
  /* getting caught: as in the other games, you go back a little and try again */
- function lose(msg){if(busy||!cur)return;busy=true;walkTo=null;pendingUse=null;say(msg||'Te atraparon.',2000);blip(130,.5,.1,'sawtooth');setTimeout(()=>fade.classList.add('on'),500);const k=cur.k,cp=cur.cpNow||null;setTimeout(()=>{busy=false;go(k,{cp})},1500)}
+ const goEl=document.createElement('div');goEl.className='w2-go';goEl.hidden=true;goEl.innerHTML='<b>GAME OVER</b><i></i><small>Vuelves a intentarlo…</small>';host.appendChild(goEl);
+ function lose(msg){if(busy||!cur)return;busy=true;walkTo=null;pendingUse=null;wpath=[];blip(130,.5,.1,'sawtooth');setTimeout(()=>blip(98,.7,.1,'sawtooth'),220);goEl.querySelector('i').textContent=msg||'Te atraparon.';goEl.hidden=false;goEl.classList.remove('on');void goEl.offsetWidth;goEl.classList.add('on');
+  const k=cur.k,cp=cur.cpNow||null;setTimeout(()=>fade.classList.add('on'),1900);setTimeout(()=>{goEl.hidden=true;busy=false;go(k,{cp})},2500)}
  /* line of sight on the floor plan: blocked by any box */
  function los(a,b,boxes){for(let i=1;i<12;i++){const x=lerp(a.x,b.x,i/12),z=lerp(a.z,b.z,i/12);for(const q of boxes){if(q.off||q.see===false)continue;if(x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])return false}}return true}
  /* turn a posed group into instanced meshes, one per part, for crowds that do not move (seated office workers) */
@@ -4683,7 +4688,7 @@ function W2open(ctx){
  /* a guard: navy uniform and cap; may carry a rifle and a flashlight; sees in a cone, chases, catches */
  function guard(o){const p=person({npc:true,uniq:true,reptile:true,guardP:1,top:0x1e2833,bot:0x1b232c,shoe:0x0c0c0e,cap:0x161d25,hairStyle:'short',longSleeve:true,rifle:o.armed,light:o.light});S.add(p);p.position.copy(o.at||V3(0,0,0));
   const cone=mesh(new T.CircleGeometry(1,28,-(o.fov||.55),(o.fov||.55)*2),keep(new T.MeshBasicMaterial({color:o.coneCol||0xfff0c8,transparent:true,opacity:o.coneA!=null?o.coneA:.09,depthWrite:false,blending:T.AdditiveBlending})));cone.castShadow=cone.receiveShadow=false;cone.rotation.x=-Math.PI/2;cone.position.y=.03;S.add(cone);
-  let spot=null;if(o.light){spot=new T.SpotLight(0xfff1d6,0,o.range*1.6,o.fov*1.1,.5,1.2);spot.position.set(0,1.3,0);S.add(spot);S.add(spot.target)}
+  let spot=null;if(false){spot=new T.SpotLight(0xfff1d6,0,o.range*1.6,o.fov*1.1,.5,1.2);spot.position.set(0,1.3,0);S.add(spot);S.add(spot.target)}
   const G={p,cone,spot,state:o.state||'patrol',route:o.route||null,ri:0,wait:0,ph:0,sp:0,face:o.face||0,range:o.range||7,fov:o.fov||.55,seeT:0,lightOn:!!o.lightOn,home:(o.at||V3(0,0,0)).clone(),target:null,
    /* walks a route found around obstacles, re-planned now and then; never presses against a wall */
    goPath(tx,tz,speed,dt){G.pt=(G.pt||0)-dt;const p0=p.position;if(!G.path||G.pt<=0||!G.ptg||Math.hypot(G.ptg[0]-tx,G.ptg[1]-tz)>1.2){G.path=findPath(p0.x,p0.z,tx,tz);G.ptg=[tx,tz];G.pt=.8}
@@ -4692,8 +4697,8 @@ function W2open(ctx){
    moveTo(tx,tz,speed,dt){const p0=p.position;const dx=tx-p0.x,dz=tz-p0.z,L=Math.hypot(dx,dz);if(L<.08){G.sp=lerp(G.sp,0,1-Math.exp(-dt*8));return true}const s2=Math.min(L,speed*dt);let nx=p0.x+dx/L*s2,nz=p0.z+dz/L*s2;if(cur.solveG){const q=cur.solveG(p0.x,p0.z,nx,nz);nx=q[0];nz=q[1]}p0.x=nx;p0.z=nz;G.face=Math.atan2(dx,dz);G.sp=lerp(G.sp,speed,1-Math.exp(-dt*8));return false},
    sees(){if(!hero)return false;const hp=hero.position,gp=p.position;const dx=hp.x-gp.x,dz=hp.z-gp.z,d=Math.hypot(dx,dz);if(d>G.range)return false;let a=Math.atan2(dx,dz)-G.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>G.fov&&d>1.1)return false;return los(gp,hp,cur.occ||[])},
    update(dt,t){let d=p.rotation.y;let df=G.face-d;df=Math.atan2(Math.sin(df),Math.cos(df));p.rotation.y+=df*Math.min(1,dt*7);G.ph+=dt*G.sp*3.1;animPerson(p,G.ph,G.sp,t);
-    cone.position.set(p.position.x,.03,p.position.z);cone.rotation.z=p.rotation.y-Math.PI/2;cone.scale.setScalar(G.range);cone.visible=G.coneOn!==false;
-    if(spot){spot.intensity=G.lightOn?2.4:0;spot.position.set(p.position.x,1.3,p.position.z);spot.target.position.set(p.position.x+Math.sin(p.rotation.y)*6,0,p.position.z+Math.cos(p.rotation.y)*6)}}};
+    cone.position.set(p.position.x,.03,p.position.z);cone.rotation.z=p.rotation.y-Math.PI/2;cone.scale.setScalar(G.range);cone.visible=false;
+    if(spot){spot.intensity=0;spot.position.set(p.position.x,1.3,p.position.z);spot.target.position.set(p.position.x+Math.sin(p.rotation.y)*6,0,p.position.z+Math.cos(p.rotation.y)*6)}}};
   return G}
  /* a subtle prompt drawn in the world: a soft pulsing ring where something can be used */
  function marker(x,z,r=.5){const m=mesh(new T.RingGeometry(r*.8,r,40),keep(new T.MeshBasicMaterial({color:0xfff6e6,transparent:true,opacity:0,depthWrite:false})));m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);m.castShadow=m.receiveShadow=false;S.add(m);return m}
@@ -4726,7 +4731,7 @@ function W2open(ctx){
   trail([[-30,-5.8],[-2,-5.8],[3,-5.2]],.16);trail([[3,-4.4],[5.5,-3.2],[8,1.4]],0);
   for(let i=0;i<(mob?2:4);i++){const p=person(Object.assign({npc:true,reptile:i===1},LOOKS[i%LOOKS.length]));p.position.set(-4+rs(-1.2,1.2),0,-5.6);p.rotation.y=Math.PI*rs(-.1,.1);S.add(p);animPerson(p,0,0,0)}
   /* traffic: two lanes, cars that keep their distance from each other but not from you: cross with care */
-  const cars=[];const CC=[0x5d6266,0x7a7368,0x2f3337,0x8a8d8f,0x4a4f58,0x6c5a52,0x9a9a92,0x3c4440];for(let i=0;i<(mob?10:16);i++){const c=car(CC[i%CC.length]);const lane=i%2?1:-1;c.userData={lane,x:-70+Math.floor(i/2)*(140/(mob?5:8))+rs(-3,3),v:rs(9,12)};c.position.set(c.userData.x,0,lane*2.2);c.rotation.y=lane>0?0:Math.PI;S.add(c);cars.push(c)}
+  const cars=[];const CC=[0x5d6266,0x7a7368,0x2f3337,0x8a8d8f,0x4a4f58,0x6c5a52,0x9a9a92,0x3c4440];for(let i=0;i<(mob?10:16);i++){const c=car(CC[i%CC.length]);const lane=i%2?1:-1;c.userData={lane,x:-70+Math.floor(i/2)*(140/(mob?5:8))+rs(-3,3),v:rs(5.2,7)};c.position.set(c.userData.x,0,lane*2.2);c.rotation.y=lane>0?0:Math.PI;S.add(c);cars.push(c)}
   hero=person();const st=V3(-30,0,-5.8);hero.position.copy(st);hero.rotation.y=Math.PI/2;
   P.solve=(ox,oz,nx,nz)=>[cl(nx,-62,62),cl(nz,-7.6,7.6)];
   P.ground=(x,z)=>Math.abs(z)>4.5?.16:0;
@@ -4988,7 +4993,7 @@ function W2open(ctx){
   P.uses.push({objs:[tScr],at:V3(TX,0,TZ+.95),r:1.2,use:()=>{if(STORY.hacked){arcShow(()=>{});return}termShow(()=>{STORY.hacked=true;tScr.material.color.setRGB(.6,1.6,.8);arcShow(()=>{alarm()})})}});
   P.uses.push({objs:[lev],auto:true,ar:.7,at:V3(19.2,0,2.0),r:1.2,use:()=>{if(trapped)return;if(gA.state==='chase'&&inCage(gA.p.position)&&!inCage(hero.position)){trapped=true;STORY.trapped=true;gA.state='trapped';closeGates();balloon('El guardia quedó encerrado.',{ms:3000})}else{blip(200,.12,.05,'triangle');say(gA.state==='chase'?'Todavía no: el guardia tiene que estar dentro de la jaula.':'La palanca de la jaula.',3000)}}});
   P.uses.push({objs:[ebox,lid],at:V3(BXX,0,-14.85),r:1.3,use:()=>{if(phase==='dark')return;if(!STORY.hacked){say('Un tablero eléctrico. Primero averigua para qué sirve.',3500);return}if(!trapped){say('Con un guardia persiguiéndote no puedes detenerte aquí. Enciérralo primero.',4500);return}lid.rotation.y=-1.6;lid.position.x=-.43;openBox(()=>{STORY.offDone=true;phase='dark';blip(1200,.05,.08,'square');setTimeout(()=>blip(160,.6,.08,'sine'),80);setLights(false);eLamp.material.color.setHex(0x30ff90);
-    gB.state='search';gB.path=null;gB.target=null;balloon('Protocolo de seguridad: <b>te buscan en la oscuridad</b>. Evita sus linternas.',{ms:5200})})}});
+    gB.state='search';gB.range=6;gB.path=null;gB.target=null;balloon('Protocolo de seguridad: <b>te buscan en la oscuridad</b>. Que no te vean.',{ms:5200})})}});
   P.uses.push({objs:[door],auto:true,at:V3(DX-.8,0,DZ),r:1.4,use:()=>{if(busy)return;if(lights||G2.some(g=>g.sees())){lose('Los guardias te vieron.');return}blip(140,.4,.08,'triangle');breakTo('tunnel')}});
   P.enter=()=>{bed('office');hero.position.set(-20,0,13.6);hero.rotation.y=Math.PI*.75;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300);if(STORY.hacked)tScr.material.color.setRGB(.6,1.6,.8);
    if(phase==='dark'){setLights(false);eLamp.material.color.setHex(0x30ff90);gB.state='search'}else if(phase==='alarm'){if(trapped){gA.state='trapped';gA.p.position.set(19.5,0,-3);closeGates()}else{gA.state='chase';gA.p.position.set(-12,0,13)}}if(phase==='dark'&&trapped){gA.state='trapped';gA.p.position.set(19.5,0,-3);gAbox.off=false;gBbox.off=false;gateA.position.y=0;gateB.position.y=0;lh.rotation.x=-.6}};
@@ -5061,11 +5066,14 @@ function W2open(ctx){
   /* the far end is shut by a gate of bars; two levers, each deep among the machines and the patrols, raise it */
   const GX=63;const gate=new T.Group();gate.position.set(GX,0,0);S.add(gate);const gbM=mat(0x2a2c2e,.45);for(let z=-fw/2+.5;z<fw/2;z+=.7)gate.add(box(.16,8,.16,gbM,0,0,z));for(const y of[1.5,4,6.5])gate.add(box(.2,.2,fw,gbM,0,y,0));
   const GB=[GX-.2,GX+.2,-fw/2,fw/2];P.occ.push(GB);
-  const LV=[[-20,-10.6],[18,10.6]].map(([x,z])=>{const g=new T.Group();g.position.set(x,0,z);S.add(g);g.add(box(.45,1.2,.45,mat(0x3a3d40,.5),0,0,0));const h=box(.1,.75,.1,keep(new T.MeshBasicMaterial({color:0xd8b33a})),0,1.15,0);h.rotation.x=.7;g.add(h);const lamp=mesh(new T.SphereGeometry(.07,10,8),keep(new T.MeshBasicMaterial({color:0xff3a20})));lamp.position.set(0,1.32,.24);g.add(lamp);return {x,z,g,h,lamp,mk:marker(x,z+(z<0?.9:-.9),.55),on:false}});
+  const LV=[[-20,-8.9],[18,8.9]].map(([x,z])=>{const g=new T.Group();g.position.set(x,0,z);S.add(g);g.add(box(.45,1.2,.45,mat(0x3a3d40,.5),0,0,0));const h=box(.1,.75,.1,keep(new T.MeshBasicMaterial({color:0xd8b33a})),0,1.15,0);h.rotation.x=.7;g.add(h);const lamp=mesh(new T.SphereGeometry(.07,10,8),keep(new T.MeshBasicMaterial({color:0xff3a20})));lamp.position.set(0,1.32,.24);g.add(lamp);return {x,z,g,h,lamp,mk:marker(x,z+(z<0?.9:-.9),.55),on:false}});
   let gateUp=false;STORY.tlv=STORY.tlv||[0,0];LV.forEach((L,i)=>{if(STORY.tlv[i]){L.on=true;L.h.rotation.x=-.7;L.lamp.material.color.setHex(0x30ff90)}});if(STORY.tunGate){gateUp=true;GB.off=true;gate.position.y=7.5}
   const sol0=(ox,oz,nx,nz)=>{let x=cl(nx,-66,72),z=cl(nz,-fw/2+1,fw/2-1);for(const b of P.occ){if(b.off)continue;const r=.3;if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r){const dl=x-(b[0]-r),dr=(b[1]+r)-x,dn=z-(b[2]-r),df=(b[3]+r)-z,m=Math.min(dl,dr,dn,df);if(m===dl)x=b[0]-r;else if(m===dr)x=b[1]+r;else if(m===dn)z=b[2]-r;else z=b[3]+r}}return [x,z]};
   {const route=(pts)=>{const out=[pts[0]];for(let i=1;i<pts.length;i++){const p=findPath(out[out.length-1][0],out[out.length-1][1],pts[i][0],pts[i][1],sol0);out.push(...p)}return out};
-   trail(route([[-62,0],[-20,-9.7]]));trail(route([[-20,-9.7],[18,9.7]]));trail(route([[18,9.7],[62,0]]).concat([[66,0],[71,0]]))}
+   trail(route([[-62,0],[-20,-7.95]]));trail(route([[-20,-7.95],[18,7.95]]));trail(route([[18,7.95],[62,0]]).concat([[66,0],[71,0]]))}
+  /* each lever works from any side: walk up to it (or click it) and it is pulled */
+  LV.forEach((L,i)=>{P.occ.push([L.x-.3,L.x+.3,L.z-.3,L.z+.3]);P.uses.push({objs:[L.g],auto:true,ar:1.45,at:V3(L.x,0,L.z+(L.z<0?.95:-.95)),r:1.6,use:()=>{if(L.on)return;L.on=true;STORY.tlv[i]=1;L.h.rotation.x=-.7;L.lamp.material.color.setHex(0x30ff90);blip(240,.2,.1,'square');rumble&&rumble(.6,.15);
+   const n=LV.filter(q=>q.on).length;if(n<LV.length)balloon('Una palanca. <b>Falta '+(LV.length-n)+'.</b>',{ms:2800});else{balloon('La reja del fondo se abre.',{ms:3200});gateUp=true;GB.off=true;STORY.tunGate=true}}})});
   hero=person();let cp=null;
   P.solve=(ox,oz,nx,nz)=>{let x=cl(nx,-66,72),z=cl(nz,-fw/2+1,fw/2-1);for(const b of P.occ){if(b.off)continue;const r=.3;if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r){const dl=x-(b[0]-r),dr=(b[1]+r)-x,dn=z-(b[2]-r),df=(b[3]+r)-z,m=Math.min(dl,dr,dn,df);if(m===dl)x=b[0]-r;else if(m===dr)x=b[1]+r;else if(m===dn)z=b[2]-r;else z=b[3]+r}}return [x,z]};
   P.solveG=P.solve;P.ground=()=>0;
@@ -5073,8 +5081,7 @@ function W2open(ctx){
   P.update=(dt,t)=>{const hp=hero.position;key.target.position.copy(hp);key.position.copy(hp).addScaledVector(key.userData.dir,30);
    /* a checkpoint halfway */
    if(hp.x>4&&!P.cpNow)P.cpNow=V3(4,0,0);
-   LV.forEach(L=>{pulse(L.mk,!L.on&&Math.hypot(hp.x-L.x,hp.z-L.z)<5,t);if(!L.on&&!busy&&Math.hypot(hp.x-L.x,hp.z-(L.z+(L.z<0?.9:-.9)))<.8){L.on=true;STORY.tlv[LV.indexOf(L)]=1;L.h.rotation.x=-.7;L.lamp.material.color.setHex(0x30ff90);blip(240,.2,.1,'square');rumble&&rumble(.6,.15);
-     const n=LV.filter(q=>q.on).length;if(n<LV.length)balloon('Una palanca. <b>Falta '+(LV.length-n)+'.</b>',{ms:2800});else{balloon('La reja del fondo se abre.',{ms:3200});gateUp=true;GB.off=true;STORY.tunGate=true}}});
+   LV.forEach(L=>pulse(L.mk,!L.on&&Math.hypot(hp.x-L.x,hp.z-L.z)<5,t));
    if(gateUp&&gate.position.y<7.5)gate.position.y+=dt*2.2;
    GS.forEach(g=>{if(g.state==='patrol'){if(!g.target||g.goPath(g.target.x,g.target.z,1.55,dt)){g.wait=(g.wait||0)+dt;g.face+=Math.sin(t*2+g.zone[0])*dt*.8;if(!g.target||g.wait>rs(.4,1.6)){g.wait=0;g.target=pick(g)}}
      if(g.sees()){g.seeT+=dt;if(g.seeT>.35){g.state='chase';blip(330,.2,.08,'square')}}else g.seeT=Math.max(0,g.seeT-dt)}
@@ -5213,7 +5220,7 @@ const modal=()=>memOpen||termOpen||arcOpen||demiOpen||boxOn;
   try{if(cur&&cur.exit)cur.exit()}catch(e){}bedOff(.3);staticOff();if(AC){const a=AC;setTimeout(()=>{try{a.close()}catch(e){}},700)}clearBal();memEl.querySelectorAll('video').forEach(v=>v.pause());
   host.classList.add('out');setTimeout(()=>{host.remove();try{post.dispose();R.dispose();disp.forEach(d=>d&&d.dispose&&d.dispose())}catch(e){}},450);ctx.closed&&ctx.closed()}
  $('.w0-x').addEventListener('click',close);
- window.__w2={useAt:i=>{const u=cur.uses[i];pendingUse=u;route(u.at.clone());return JSON.stringify({at:u.at,path:wpath.map(v=>[+v.x.toFixed(1),+v.z.toFixed(1)]),w:walkTo&&[walkTo.x,walkTo.z],h:[hero.position.x,hero.position.z]})},uses:()=>cur.uses.map(u=>u.at&&[+u.at.x.toFixed(1),+u.at.z.toFixed(1)]),rep:()=>REP.map(r=>[r.rept[0].visible,r.rept.length,r.hum.length,r.rept[0].parent.parent.parent.parent.parent.position.toArray().map(v=>+v.toFixed(1))]),go:(k,o)=>go(k,o),brk:(k,o)=>breakTo(k,o),glt:(k,o)=>glitchTo(k,o),arc:()=>arcShow(()=>{}),demi:()=>demiShow(),cur:()=>cur,hero:()=>hero,skip:s=>{if(cur&&cur.k==='balcony')for(let i=0;i<s*30;i++)cur.update(1/30,0)}};
+ window.__w2={reach:()=>{const out=[];const h=hero.position;(cur.uses||[]).forEach((u,i)=>{if(!u.at)return;const p=findPath(h.x,h.z,u.at.x,u.at.z);const e=p.length?p[p.length-1]:[h.x,h.z];const d=Math.hypot(e[0]-u.at.x,e[1]-u.at.z);const need=u.auto?(u.ar||.9):(u.r||1.4)*1.2+.6;const q=cur.solve?cur.solve(e[0],e[1],e[0],e[1]):e;out.push({i,auto:!!u.auto,at:[+u.at.x.toFixed(1),+u.at.z.toFixed(1)],end:e.map(v=>+v.toFixed(2)),d:+d.toFixed(2),ok:d<need})});return JSON.stringify(out)},useAt:i=>{const u=cur.uses[i];pendingUse=u;route(u.at.clone());return JSON.stringify({at:u.at,path:wpath.map(v=>[+v.x.toFixed(1),+v.z.toFixed(1)]),w:walkTo&&[walkTo.x,walkTo.z],h:[hero.position.x,hero.position.z]})},uses:()=>cur.uses.map(u=>u.at&&[+u.at.x.toFixed(1),+u.at.z.toFixed(1)]),rep:()=>REP.map(r=>[r.rept[0].visible,r.rept.length,r.hum.length,r.rept[0].parent.parent.parent.parent.parent.position.toArray().map(v=>+v.toFixed(1))]),go:(k,o)=>go(k,o),brk:(k,o)=>breakTo(k,o),glt:(k,o)=>glitchTo(k,o),arc:()=>arcShow(()=>{}),demi:()=>demiShow(),cur:()=>cur,hero:()=>hero,skip:s=>{if(cur&&cur.k==='balcony')for(let i=0;i<s*30;i++)cur.update(1/30,0)}};
  resize();go(ctx.start||'flat');raf=requestAnimationFrame(frame);
  return {close}}
 
