@@ -3925,6 +3925,27 @@ function W2open(ctx){
   u.pelvis.position.y=.92+Math.abs(c)*.035*a+(1-a)*Math.sin(t*1.6)*.006;u.torso.rotation.y=s*.1*a;u.torso.rotation.x=.04*a;u.head.rotation.y=-s*.06*a}
 
  /* ================= input: click to walk or to use, W A S D, the joystick ================= */
+ /* route finding: a click anywhere sends the character around furniture and walls on its own (A* on a grid sampled from the scene's own collision) */
+ let wpath=[];
+ function findPath(sx,sz,tx,tz){const sol=cur&&cur.solve;if(!sol)return [[tx,tz]];const free=(x,z)=>{const q=sol(x,z,x,z);return Math.abs(q[0]-x)<.02&&Math.abs(q[1]-z)<.02};
+  const los=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/.14);for(let i=1;i<=n;i++){const t=i/n;if(!free(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true};
+  const C=.3;let ex=tx,ez=tz;
+  if(!free(tx,tz)){let best=null,bd=1e9;for(let r=C;r<4&&!best;r+=C)for(let a=0;a<24;a++){const x=tx+Math.cos(a/24*Math.PI*2)*r,z=tz+Math.sin(a/24*Math.PI*2)*r;if(free(x,z)){const d=Math.hypot(x-sx,z-sz)*.05+r;if(d<bd){bd=d;best=[x,z]}}}if(!best)return [[tx,tz]];ex=best[0];ez=best[1]}
+  if(los(sx,sz,ex,ez))return [[ex,ez]];
+  const x0=Math.min(sx,ex)-10,z0=Math.min(sz,ez)-10,W=Math.ceil((Math.max(sx,ex)+10-x0)/C),H=Math.ceil((Math.max(sz,ez)+10-z0)/C);
+  const fc=new Int8Array(W*H);const isF=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return false;const k=j*W+i;if(!fc[k])fc[k]=free(x0+i*C,z0+j*C)?1:2;return fc[k]===1};
+  const si=Math.round((sx-x0)/C),sj=Math.round((sz-z0)/C),ti=Math.round((ex-x0)/C),tj=Math.round((ez-z0)/C);
+  const g=new Float32Array(W*H).fill(1e9),from=new Int32Array(W*H).fill(-1),closed=new Uint8Array(W*H);const open=[];const hh=(i,j)=>Math.hypot(i-ti,j-tj);
+  const push=(k,f)=>{open.push([f,k]);let n=open.length-1;while(n>0){const p=(n-1)>>1;if(open[p][0]<=open[n][0])break;[open[p],open[n]]=[open[n],open[p]];n=p}};
+  const pop=()=>{const top=open[0],last=open.pop();if(open.length){open[0]=last;let n=0;for(;;){const l=2*n+1,r=l+1;let m=n;if(l<open.length&&open[l][0]<open[m][0])m=l;if(r<open.length&&open[r][0]<open[m][0])m=r;if(m===n)break;[open[m],open[n]]=[open[n],open[m]];n=m}}return top};
+  const s0=sj*W+si,t0=tj*W+ti;g[s0]=0;push(s0,hh(si,sj));let found=false,it=0;
+  while(open.length&&it++<30000){const [,k]=pop();if(closed[k])continue;closed[k]=1;if(k===t0){found=true;break}const i=k%W,j=(k/W)|0;
+   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(!isF(ni,nj))continue;if(di&&dj&&(!isF(i+di,j)||!isF(i,j+dj)))continue;const nk=nj*W+ni;const ng=g[k]+(di&&dj?1.414:1);if(ng<g[nk]){g[nk]=ng;from[nk]=k;push(nk,ng+hh(ni,nj))}}}
+  if(!found)return [[ex,ez]];
+  const pts=[];for(let k=t0;k!==-1&&k!==s0;k=from[k])pts.push([x0+(k%W)*C,z0+((k/W)|0)*C]);pts.reverse();pts[pts.length-1]=[ex,ez];
+  /* pull the string: keep only the turns that are needed */
+  const out=[];let cx=sx,cz=sz,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!los(cx,cz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);cx=pts[j][0];cz=pts[j][1];i=j+1}return out}
+ function route(p){if(!hero){walkTo=p;return}wpath=findPath(hero.position.x,hero.position.z,p.x,p.z).map(q=>new T.Vector3(q[0],p.y||0,q[1]));walkTo=wpath.shift()||null}
  const keys={};let walkTo=null,pendingUse=null;const joy={x:0,y:0,on:false};
  const kd=e=>{if(e.key&&e.key.toLowerCase()==='g'&&!termOpen&&typeof glToggle==='function'){glToggle();return}if(termOpen){if(e.key==='Escape')termClose();return}if(arcOpen||demiOpen){if(e.key==='Escape')return;return}if(memOpen&&e.key==='Escape'){memClose();return}if(e.key==='Escape'){close();return}keys[e.key.toLowerCase()]=true;resume()},ku=e=>{keys[e.key.toLowerCase()]=false};addEventListener('keydown',kd);addEventListener('keyup',ku);
  const joyEl=$('.w0-joy'),knob=joyEl.querySelector('i');if(mob){joyEl.hidden=false;host.classList.add('w0-touch')}
@@ -3937,9 +3958,9 @@ function W2open(ctx){
  cv.addEventListener('pointerup',e=>{drag=null;if(!downAt)return;const d=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y);downAt=null;if(d>8||busy)return;
   nd.set(e.clientX/W*2-1,-e.clientY/H*2+1);ray.setFromCamera(nd,cam);
   if(cur&&cur.uses){let best=null;for(const u of cur.uses){if(u.off)continue;const hit=ray.intersectObjects(u.objs,true)[0];if(hit&&(!best||hit.distance<best.d))best={u,d:hit.distance}}
-   if(best){const u=best.u;if(!u.at||!hero||hero.position.distanceTo(u.at)<(u.r||1.4)){pendingUse=null;walkTo=null;u.use()}else{pendingUse=u;walkTo=u.at.clone()}return}}
+   if(best){const u=best.u;if(!u.at||!hero||hero.position.distanceTo(u.at)<(u.r||1.4)){pendingUse=null;walkTo=null;u.use()}else{pendingUse=u;route(u.at.clone())}return}}
   if(cur&&cur.click&&cur.click(ray))return;
-  if(hero&&cur&&cur.walk){const p=new T.Vector3();if(ray.ray.intersectPlane(gp,p)){walkTo=p;pendingUse=null;mark(p)}}});
+  if(hero&&cur&&cur.walk){const p=new T.Vector3();if(ray.ray.intersectPlane(gp,p)){pendingUse=null;route(p);mark(p)}}});
  /* a little ink ring where you click */
  let markM=null;function mark(p){if(!markM){markM=mesh(new T.RingGeometry(.16,.22,28),keep(new T.MeshBasicMaterial({color:0x111012,transparent:true,depthWrite:false})));markM.rotation.x=-Math.PI/2}S.add(markM);markM.position.set(p.x,gp.constant*-1+.02,p.z);markM.userData.t=0;markM.visible=true}
 
@@ -3948,8 +3969,10 @@ function W2open(ctx){
  const FWD=new T.Vector3(-1,0,-1).normalize(),RGT=new T.Vector3(1,0,-1).normalize();
  function stepHero(dt,t){if(!hero||!cur||!cur.walk)return;let mx=0,mz=0;const k=keys;
   if(k.w||k.arrowup)mz+=1;if(k.s||k.arrowdown)mz-=1;if(k.a||k.arrowleft)mx-=1;if(k.d||k.arrowright)mx+=1;if(joy.on){mx+=joy.x;mz-=joy.y}
-  const dir=new T.Vector3();if(mx||mz){dir.addScaledVector(FWD,mz).addScaledVector(RGT,mx);walkTo=null;pendingUse=null}
-  else if(walkTo){dir.set(walkTo.x-hero.position.x,0,walkTo.z-hero.position.z);const L=dir.length();if(L<.12||(pendingUse&&L<(pendingUse.r||1.4)*.6)){walkTo=null;dir.set(0,0,0);if(pendingUse){const u=pendingUse;pendingUse=null;u.use()}}}
+  const dir=new T.Vector3();if(mx||mz){dir.addScaledVector(FWD,mz).addScaledVector(RGT,mx);walkTo=null;pendingUse=null;wpath=[]}
+  else if(walkTo){dir.set(walkTo.x-hero.position.x,0,walkTo.z-hero.position.z);const L=dir.length();const du=pendingUse&&pendingUse.at?Math.hypot(pendingUse.at.x-hero.position.x,pendingUse.at.z-hero.position.z):1e9;
+   if(pendingUse&&du<(pendingUse.r||1.4)*.6){walkTo=null;wpath=[];dir.set(0,0,0);const u=pendingUse;pendingUse=null;u.use()}
+   else if(L<.14){if(wpath.length){walkTo=wpath.shift();dir.set(walkTo.x-hero.position.x,0,walkTo.z-hero.position.z)}else{walkTo=null;dir.set(0,0,0);if(pendingUse){const u=pendingUse;pendingUse=null;if(du<(pendingUse?0:(u.r||1.4))*1.2+.6)u.use()}}}}
   const L=Math.min(1,dir.length());const run=(cur.speed||2.4)*(k.shift?1.6:1);if(L>0)dir.normalize().multiplyScalar(run*L);
   vel.lerp(dir,1-Math.exp(-dt*10));const p=hero.position;const nx=p.x+vel.x*dt,nz=p.z+vel.z*dt;const q=cur.solve?cur.solve(p.x,p.z,nx,nz):[nx,nz];
   const moved=Math.hypot(q[0]-p.x,q[1]-p.z);p.x=q[0];p.z=q[1];p.y=cur.ground?cur.ground(p.x,p.z):0;heroSp=lerp(heroSp,moved/Math.max(dt,1e-3),1-Math.exp(-dt*8));
@@ -4989,7 +5012,7 @@ const modal=()=>memOpen||termOpen||arcOpen||demiOpen;
   try{if(cur&&cur.exit)cur.exit()}catch(e){}bedOff(.3);staticOff();if(AC){const a=AC;setTimeout(()=>{try{a.close()}catch(e){}},700)}clearBal();memEl.querySelectorAll('video').forEach(v=>v.pause());
   host.classList.add('out');setTimeout(()=>{host.remove();try{post.dispose();R.dispose();disp.forEach(d=>d&&d.dispose&&d.dispose())}catch(e){}},450);ctx.closed&&ctx.closed()}
  $('.w0-x').addEventListener('click',close);
- window.__w2={rep:()=>REP.map(r=>[r.rept[0].visible,r.rept.length,r.hum.length,r.rept[0].parent.parent.parent.parent.parent.position.toArray().map(v=>+v.toFixed(1))]),go:(k,o)=>go(k,o),brk:(k,o)=>breakTo(k,o),glt:(k,o)=>glitchTo(k,o),arc:()=>arcShow(()=>{}),demi:()=>demiShow(),cur:()=>cur,hero:()=>hero,skip:s=>{if(cur&&cur.k==='balcony')for(let i=0;i<s*30;i++)cur.update(1/30,0)}};
+ window.__w2={useAt:i=>{const u=cur.uses[i];pendingUse=u;route(u.at.clone());return JSON.stringify({at:u.at,path:wpath.map(v=>[+v.x.toFixed(1),+v.z.toFixed(1)]),w:walkTo&&[walkTo.x,walkTo.z],h:[hero.position.x,hero.position.z]})},uses:()=>cur.uses.map(u=>u.at&&[+u.at.x.toFixed(1),+u.at.z.toFixed(1)]),rep:()=>REP.map(r=>[r.rept[0].visible,r.rept.length,r.hum.length,r.rept[0].parent.parent.parent.parent.parent.position.toArray().map(v=>+v.toFixed(1))]),go:(k,o)=>go(k,o),brk:(k,o)=>breakTo(k,o),glt:(k,o)=>glitchTo(k,o),arc:()=>arcShow(()=>{}),demi:()=>demiShow(),cur:()=>cur,hero:()=>hero,skip:s=>{if(cur&&cur.k==='balcony')for(let i=0;i<s*30;i++)cur.update(1/30,0)}};
  resize();go(ctx.start||'flat');raf=requestAnimationFrame(frame);
  return {close}}
 
