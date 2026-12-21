@@ -103,9 +103,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #2338c9;outline-
 .w2 .w0-hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 18px)!important;font-size:13px;padding:7px 14px;background:rgba(10,10,12,.34);white-space:normal;max-width:82vw;text-align:center;opacity:0}.w2 .w0-hint.on{opacity:.85}
 .w0-touch .w2-cap{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 150px)}
 .w2-brk{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
-.w2-gl{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid rgba(255,245,230,.28);background:rgba(10,10,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#f1ebe1;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}.w2-gl[hidden]{display:none}.w2-gl svg{width:34px;height:14px}.w2.glass .w2-gl{background:#f1efe9;color:#0c0c0c}
+.w2-gl{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid rgba(255,245,230,.28);background:rgba(10,10,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#f1ebe1;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}.w2-gl[hidden]{display:none}.w2-gl svg{width:34px;height:14px}.w2.glass-v .w2-gl{background:#f1efe9;color:#0c0c0c}
 .w2.glass>canvas:first-of-type{filter:grayscale(1) contrast(1.5) brightness(1.04)}
-.w2-glv{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%)}.w2.glass .w2-glv{opacity:1}
+.w2-glv{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%)}.w2.glass-v .w2-glv{opacity:.55}
 .w2-arc{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.9)}.w2-arc[hidden]{display:none}
 .arc-crt{position:relative;width:min(94vw,900px);max-height:92vh;overflow:auto;padding:clamp(14px,2.4vw,28px);border-radius:22px;background:radial-gradient(ellipse at center,#0b2112,#020803 85%);box-shadow:inset 0 0 70px rgba(0,0,0,.9),0 0 0 10px #1b1d1a,0 0 0 13px #3a3d38,0 30px 80px rgba(0,0,0,.8);color:#7dffa6;font:500 clamp(12px,1.6vw,16px)/1.55 ui-monospace,Menlo,Consolas,monospace;text-shadow:0 0 6px rgba(80,255,140,.55);animation:arcOn .5s ease-out}
 .arc-crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);border-radius:inherit;animation:arcFl 4s steps(30) infinite}
@@ -4528,7 +4528,7 @@ function W2open(ctx){
   /* the ground: salt, wet in patches, a mirror of water in the crater */
   const rips=[];for(let i=0;i<8;i++)rips.push(new T.Vector4(0,0,-9,0));let ripI=0,clock=0,lastRip=0;const addRip=(x,z)=>{rips[ripI].set(x,z,clock,1);ripI=(ripI+1)%8};
   const gm=keep(new T.ShaderMaterial({vertexShader:SALTV,fragmentShader:cs(SALTF),defines:LINDEF,transparent:true,depthTest:true,depthWrite:true,uniforms:{uT:{value:0},uRip:{value:rips},uSky:{value:new T.Vector3(.58,.57,.6)},uRes:{value:new T.Vector2(1,1)},uHz:{value:.74},uRef:{value:null},uRefK:{value:1}}}));
-  const gnd=mesh(new T.PlaneGeometry(140,140),gm);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=false;S.add(gnd);const sc=mesh(new T.PlaneGeometry(140,140),keep(new T.ShadowMaterial({opacity:.18})));sc.rotation.x=-Math.PI/2;sc.position.y=.004;sc.castShadow=false;S.add(sc);
+  const gnd=mesh(new T.PlaneGeometry(140,140),gm);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=false;S.add(gnd);const sc=mesh(new T.PlaneGeometry(140,140),keep(new T.ShadowMaterial({opacity:.18})));sc.rotation.x=-Math.PI/2;sc.position.y=.004;sc.castShadow=false;S.add(sc);/* shadows end at the painted horizon too, fading out in the haze */sc.material.onBeforeCompile=sh=>{sh.uniforms.uHz=gm.uniforms.uHz;sh.uniforms.uRes=gm.uniforms.uRes;sh.fragmentShader='uniform float uHz;uniform vec2 uRes;\n'+sh.fragmentShader.replace('#include <fog_fragment>','#include <fog_fragment>\n{float sy=gl_FragCoord.y/uRes.y;if(sy>uHz)discard;gl_FragColor.a*=1.-smoothstep(uHz-.16,uHz-.02,sy);}')};
   S.add(new T.HemisphereLight(0xe6ebef,0x8a8f94,.85));const sl=sun(0xfff4e6,.9,new T.Vector3(-.4,1,.6),14);
   /* the crater of the drawing: a wide raised ring of salt around the tree */
   const rimG=new T.LatheGeometry([[9.4,-.02],[10.2,.22],[10.8,.5],[11.3,.56],[11.9,.34],[12.9,.06],[13.6,-.02]].map(([r,y])=>new T.Vector2(r,y)),160);
@@ -4626,12 +4626,12 @@ function W2open(ctx){
  const STORY=window.__W2STORY||(window.__W2STORY={hacked:false});
 
  /* ================= the black glasses: they show the true nature of the simulation ================= */
- const GLS=new Set(['street']),UND=new Set(['sewer','metro','offices','tunnel','cavern']);let glOn=false;
+ const GLS=new Set(['street','sewer','metro','offices','tunnel','cavern']),UND=new Set();let glOn=false;
  const glBtn=document.createElement('button');glBtn.className='w2-gl';glBtn.hidden=true;glBtn.innerHTML='<svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 5h44v3l-2 1c-1 6-5 9-10 9s-8-4-9-8h-2c-1 4-4 8-9 8S5 15 4 9L2 8z" fill="currentColor"/></svg><span>Ponerse anteojos</span>';host.appendChild(glBtn);
  const glV=document.createElement('div');glV.className='w2-glv';host.appendChild(glV);
  glBtn.addEventListener('click',e=>{e.stopPropagation();glToggle()});
  function glToggle(){if(!STORY.glasses||!cur||!GLS.has(cur.k))return;glOn=!glOn;blip(glOn?520:390,.08,.05,'square');setTimeout(()=>blip(glOn?780:300,.1,.04,'sine'),70);glApply()}
- function glApply(){const can=!!(STORY.glasses&&cur&&GLS.has(cur.k));const under=!!(STORY.glasses&&cur&&UND.has(cur.k));const on=(can&&glOn)||under;glBtn.hidden=!can;glBtn.querySelector('span').textContent=on?'Quitarse anteojos':'Ponerse anteojos';host.classList.toggle('glass',can&&on);
+ function glApply(){const can=!!(STORY.glasses&&cur&&GLS.has(cur.k));const under=!!(STORY.glasses&&cur&&UND.has(cur.k));const on=(can&&glOn)||under;glBtn.hidden=!can;glBtn.querySelector('span').textContent=on?'Quitarse anteojos':'Ponerse anteojos';host.classList.toggle('glass',false);host.classList.toggle('glass-v',on);
   REP.forEach(r=>{r.rept.forEach(m=>m.visible=on);r.hum.forEach(m=>m.visible=!on)});(cur&&cur.gl||[]).forEach(f=>{try{f(on)}catch(e){}})}
  /* billboards: an ordinary ad, and what it really says */
  function billboard(w,h,draw,truth){const c1=ctex(canv(512,Math.round(512*h/w),draw)),c2=ctex(canv(512,Math.round(512*h/w),(g,W,H)=>{g.fillStyle='#f1efe9';g.fillRect(0,0,W,H);g.fillStyle='#0c0c0c';let fs=Math.min(H*.36,W*1.12/Math.max(4,Math.max(...truth.split('\n').map(l=>l.length))));g.font=`900 ${fs}px "Arial Black",Inter,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';const L=truth.split('\n');L.forEach((l,i)=>g.fillText(l,W/2,H/2+(i-(L.length-1)/2)*fs*1.05))}));
@@ -4765,7 +4765,7 @@ function W2open(ctx){
     if(t<T2)requestAnimationFrame(fr);else{hero.position.set(SX-.2,-6,1.2);hero.rotation.y=-Math.PI/2;u.posed=false;busy=false}};requestAnimationFrame(fr)};
   P.uses.push({objs:[lad.children[0],shaftM],at:V3(SX,0,1.4),r:1.4,use:()=>climbDown()});
   P.uses.push({objs:[door],at:V3(DX+.6,-6,-1.4),r:1.4,use:()=>{if(!level)return;busy=true;blip(150,.4,.08,'triangle');busy=false;breakTo('metro')}});
-  P.enter=()=>{bed('sewer');if(STORY.glasses&&!STORY.underHint){STORY.underHint=true;setTimeout(()=>{if(cur===P)say('Bajo la ciudad ya llevas los anteojos puestos.',5000)},1500)}hero.position.set(-12,0,1.2);hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
+  P.enter=()=>{bed('sewer');if(STORY.glasses&&!STORY.underHint){STORY.underHint=true;setTimeout(()=>{if(cur===P)say('Puedes ponerte o quitarte los anteojos cuando quieras (tecla G).',5000)},1500)}hero.position.set(-12,0,1.2);hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
   P.focus=()=>new T.Vector3(hero.position.x,hero.position.y,hero.position.z);
   P.update=(dt,t)=>{const hp=hero.position;if(!level&&!busy&&Math.hypot(hp.x-SX,hp.z-1.6)<1.05)climbDown();pulse(shaftM,!level&&Math.hypot(hp.x-SX,hp.z-1.6)<3,t);pulse(doorM,level&&Math.hypot(hp.x-DX,hp.z+1.6)<3,t);shaftM.position.y=.03;doorM.position.y=-5.97};
   return P};
@@ -4783,7 +4783,7 @@ function W2open(ctx){
   for(let x=-24;x<=24;x+=16){const s2=mesh(new T.PlaneGeometry(3.2,.6),keep(new T.MeshBasicMaterial({map:sgn})));s2.position.set(x,2.9,-3.93);S.add(s2)}
   for(let x=-20;x<=20;x+=8){const po=mesh(new T.PlaneGeometry(1.2,1.7),ink({col:[0x6d6a62,0x4e5a62,0x7a5e4e][(x/8+3)%3|0]}));po.position.set(x,1.7,-3.94);S.add(po)}
   for(let x=-26;x<=26;x+=10){const bn=box(2,.45,.5,mat(0x5b4a3c,.6),x,0,-3.4);S.add(bn)}
-  for(let x=-30;x<=30;x+=6){const l=box(2.4,.08,.3,keep(new T.MeshBasicMaterial({color:0xf3efe2})),x,3.9,-.5);S.add(l)}
+  for(let x=-30;x<=30;x+=6){const l=box(2.4,.1,.1,keep(new T.MeshBasicMaterial({color:0xf3efe2})),x,3.55,-3.9);S.add(l)}
   const sun2=new T.DirectionalLight(0xe9eef0,.7);sun2.position.set(3,10,4);sun2.castShadow=true;const c2=sun2.shadow.camera;c2.left=c2.bottom=-34;c2.right=c2.top=34;sun2.shadow.mapSize.set(mob?512:1536,mob?512:1536);S.add(sun2);
   /* the train: muted orange and white carriages, doors that open */
   const train=new T.Group();S.add(train);const trB=ink({col:0xd8d2c4,rough:.4,metal:.2}),trS=ink({col:0xb5652e,rough:.45}),trG=ink({col:0x1c2226,rough:.1,metal:.5});const doors=[];
@@ -4866,17 +4866,17 @@ function W2open(ctx){
   const floorM=ink({col:0x2f3134,rough:.7}),wallM=ink({col:0x1c1e20,rough:.9}),deskM=ink({col:0x4a4d50,rough:.6}),partM=ink({col:0x3b3f44,rough:.9}),chairM=ink({col:0x1b1c1e,rough:.6});
   S.add(box(44,.2,32,floorM,0,-.2,0));S.add(box(44,7,.4,wallM,0,-.2,-16));S.add(box(.4,7,32,wallM,-22,-.2,0));S.add(box(44,.6,.4,wallM,0,-.2,16));S.add(box(.4,.6,32,wallM,22,-.2,0));
   /* ceiling light panels in rows */
-  const panelM=keep(new T.MeshBasicMaterial({color:0xe9edf0}));const panels=[];for(let x=-16;x<=16;x+=8)for(let z=-12;z<=12;z+=6){const pn=box(3,.06,.8,panelM,x,6.4,z);pn.castShadow=false;S.add(pn);panels.push(pn)}
+  const panelM={color:new T.Color()};
   /* rows of desks with low partitions, a monitor each, men in suits at work; one place is empty: the terminal */
-  const CX=[],TX=14.4,TZ=4;const ROWZ=[-10,-6.5,-3,.5,4,7.5],COLX=[];for(let x=-14.4;x<=14.4;x+=3.2)COLX.push(x);
+  const CX=[],TX=1.6,TZ=-3;const ROWZ=[-10,-6.5,-3,.5,4,7.5],COLX=[];for(let x=-14.4;x<=14.4;x+=3.2)COLX.push(x);
   const deskMs=[],chairMs=[],monMs=[],scrMs=[],workerMs=[];const m4=new T.Matrix4(),q=new T.Quaternion(),one=V3(1,1,1);
-  ROWZ.forEach((z,ri)=>{if(mob&&ri%2)return;P.occ.push([-16,16,z-.95,z-.75]);S.add(box(32.2,1.35,.12,partM,0,0,z-.85));
+  ROWZ.forEach((z,ri)=>{if(mob&&ri%2)return;S.add(box(32.2,.62,.06,partM,0,.08,z-.62));
    COLX.forEach(x=>{deskMs.push(new T.Matrix4().makeTranslation(x,0,z));monMs.push(new T.Matrix4().makeTranslation(x,.78,z-.4));const empty=(Math.abs(x-TX)<.01&&z===TZ);if(!empty){workerMs.push(new T.Matrix4().compose(V3(x,0,z+.55),q.setFromAxisAngle(V3(0,1,0),Math.PI),one));chairMs.push(new T.Matrix4().makeTranslation(x,0,z+.6))}})});
   const inst=(geo,m,list)=>{const im=new T.InstancedMesh(geo,m,list.length);list.forEach((w,i)=>im.setMatrixAt(i,w));im.castShadow=im.receiveShadow=true;S.add(im);return im};
   inst(gq('desk',()=>{const g=new T.BoxGeometry(2.8,.06,1.2);g.translate(0,.74,0);return g}),deskM,deskMs);
   inst(gq('deskLeg',()=>{const g=new T.BoxGeometry(2.6,.7,.05);g.translate(0,.37,-.5);return g}),deskM,deskMs);
   inst(gq('mon',()=>{const g=new T.BoxGeometry(.9,.55,.05);g.translate(0,.32,0);return g}),mat(0x121314,.4),monMs);
-  const scrM=keep(new T.MeshBasicMaterial({color:0x7fa6b8}));inst(gq('scr',()=>{const g=new T.PlaneGeometry(.82,.47);g.rotateY(Math.PI);g.translate(0,.32,.03);return g}),scrM,monMs);
+  const scrM=keep(new T.MeshBasicMaterial({color:0x7fa6b8}));inst(gq('scr',()=>{const g=new T.PlaneGeometry(.82,.47);g.translate(0,.32,.03);return g}),scrM,monMs);
   inst(gq('chair',()=>{const g=new T.BoxGeometry(.55,.08,.55);g.translate(0,.46,0);return g}),chairM,chairMs);inst(gq('chairB',()=>{const g=new T.BoxGeometry(.55,.65,.08);g.translate(0,.8,.25);return g}),chairM,chairMs);
   /* the seated workers, instanced from one posed man */
   const tpl=person({npc:true,top:0x2b2e33,bot:0x26282c,suit:true,tie:0x1e2530,hairStyle:'short'});const u=tpl.userData;u.pelvis.position.y=.56;u.lL.hp.rotation.x=-1.45;u.lR.hp.rotation.x=-1.45;u.lL.kn.rotation.x=1.45;u.lR.kn.rotation.x=1.45;
@@ -4884,19 +4884,22 @@ function W2open(ctx){
   S.add(instancify(tpl,workerMs));
   /* the terminal: the empty desk, its screen with the eye */
   const eye=ctex(canv(256,148,(g,w,h)=>{g.fillStyle='#0b1a12';g.fillRect(0,0,w,h);g.strokeStyle='#6dffa0';g.lineWidth=4;g.beginPath();g.moveTo(60,74);g.quadraticCurveTo(128,20,196,74);g.quadraticCurveTo(128,128,60,74);g.stroke();g.beginPath();g.arc(128,74,18,0,7);g.fillStyle='#6dffa0';g.fill();g.beginPath();g.moveTo(110,96);g.lineTo(96,128);g.moveTo(140,94);g.quadraticCurveTo(160,120,176,110);g.stroke();for(let y=0;y<h;y+=3){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,y,w,1)}}));
-  const tScr=mesh(new T.PlaneGeometry(.82,.47),keep(new T.MeshBasicMaterial({map:eye})));tScr.rotation.y=Math.PI;tScr.position.set(TX,1.1,TZ-.37);S.add(tScr);const tLight=new T.PointLight(0x6dffa0,.6,4,2);tLight.position.set(TX,1.3,TZ);S.add(tLight);const tm2=marker(TX,TZ+.9,.6);
+  const tScr=mesh(new T.PlaneGeometry(.82,.47),keep(new T.MeshBasicMaterial({map:eye})));tScr.position.set(TX,1.1,TZ-.36);S.add(tScr);const tLight=new T.PointLight(0x6dffa0,.6,4,2);tLight.position.set(TX,1.3,TZ);S.add(tLight);const tm2=marker(TX,TZ+.9,.6);
   /* the light switch by the entrance, easy to miss */
-  trail([[-20,13.6],[-17.6,10],[-17.6,4.9],[14.4,4.9]]);trail([[14.4,5.1],[-17.3,5.1],[-17.3,9.6],[-21,11.2]]);trail([[-21,11.4],[-17.9,9.8],[-17.9,-13],[19,-13],[21,-12.5]]);
+  trail([[-20,13.6],[-17.6,10],[-17.6,-1.5],[TX,-1.5],[TX,TZ+.95]]);trail([[TX+.2,-1.3],[-17.3,-1.3],[-17.3,9.6],[-21,11.2]]);trail([[-21,11.4],[-17.9,9.8],[-17.9,-13],[19,-13],[21,-12.5]]);
   const SWX=-21.7,SWZ=11.2;const swB=box(.08,.32,.22,mat(0xb9b6ae,.6),SWX,1.25,SWZ);S.add(swB);const swK=box(.06,.1,.06,mat(0x3a3a3a,.5),SWX+.06,1.4,SWZ);S.add(swK);
   /* the far door and its two armed guards */
   const DX=21.6,DZ=-12.5;const door=box(.12,2.6,1.6,ink({col:0x3a3e41,rough:.4,metal:.6}),DX,0,DZ);S.add(door);const dl=box(.06,.1,1.4,keep(new T.MeshBasicMaterial({color:0xb02a22})),DX-.08,2.8,DZ);S.add(dl);
   const gA=guard({at:V3(19.8,0,-11.2),face:-Math.PI/2,range:7,fov:.5,armed:true,light:true,state:'post',coneA:.05}),gB=guard({at:V3(19.8,0,-13.8),face:-Math.PI/2,range:6.5,fov:.5,armed:true,light:true,state:'post',coneA:.05});const G2=[gA,gB];
   let lights=true,lostT=0;
   hero=person();
-  P.solve=(ox,oz,nx,nz)=>{let x=cl(nx,-21.4,21.2),z=cl(nz,-15.5,15.4);for(const zz of ROWZ){if((mob&&ROWZ.indexOf(zz)%2))continue;if(x>-16.2&&x<16.2&&z>zz-1.45&&z<zz+.25){/* desks */const top=zz-1.45,bot=zz+.25;z=(oz<zz-.6)?Math.min(z,top):Math.max(z,bot)}}return [x,z]};
+  /* collisions: the desks of each row, the chairs and the people sitting in them; the terminal's place has no chair, so you can step up to it */
+  const OB=[];ROWZ.forEach((zz,ri)=>{if(mob&&ri%2)return;OB.push([-15.9,15.9,zz-.66,zz+.64]);if(zz===TZ){OB.push([-15.9,TX-.95,zz+.64,zz+1.0]);OB.push([TX+.95,15.9,zz+.64,zz+1.0])}else OB.push([-15.9,15.9,zz+.64,zz+1.0])});
+  OB.push([21.3,22,DZ-.9,DZ+.9]);const obS=boxSolver(OB,.26);
+  P.solve=(ox,oz,nx,nz)=>{const q=obS(ox,oz,cl(nx,-21.4,21.2),cl(nz,-15.5,15.4));return [cl(q[0],-21.4,21.2),cl(q[1],-15.5,15.4)]};
   P.solveG=P.solve;P.ground=()=>0;
-  const setLights=on=>{lights=on;hemi.intensity=on?.8:.06;key.intensity=on?.55:0;panelM.color.setHex(on?0xe9edf0:0x15181a);if(POST&&!on)panelM.color.convertSRGBToLinear();G2.forEach(g=>{g.lightOn=!on;g.coneOn=!on})};
-  P.uses.push({objs:[tScr],at:V3(TX,0,TZ+.9),r:1.4,use:()=>{if(STORY.hacked){arcShow(()=>{});return}termShow(()=>{STORY.hacked=true;tScr.material.color.setRGB(.6,1.6,.8);arcShow(()=>{say('La salida está al fondo, tras la puerta vigilada.',5000)})})}});
+  const setLights=on=>{lights=on;hemi.intensity=on?.8:.06;key.intensity=on?.55:0;G2.forEach(g=>{g.lightOn=!on;g.coneOn=!on})};
+  P.uses.push({objs:[tScr],at:V3(TX,0,TZ+.95),r:1.2,use:()=>{if(STORY.hacked){arcShow(()=>{});return}termShow(()=>{STORY.hacked=true;tScr.material.color.setRGB(.6,1.6,.8);arcShow(()=>{say('La salida está al fondo, tras la puerta vigilada.',5000)})})}});
   P.uses.push({objs:[swB,swK],at:V3(SWX+.7,0,SWZ),r:1.4,use:()=>{if(!lights)return;blip(1200,.05,.08,'square');setTimeout(()=>blip(300,.3,.06,'sine'),60);setLights(false);G2.forEach(g=>{g.state='search';g.target=null})}});
   P.uses.push({objs:[door],at:V3(DX-.7,0,DZ),r:1.4,use:()=>{if(busy)return;if(lights||G2.some(g=>g.sees())){lose('Los guardias te vieron.');return}busy=true;blip(140,.4,.08,'triangle');busy=false;breakTo('tunnel')}});
   P.enter=()=>{bed('office');hero.position.set(-20,0,13.6);hero.rotation.y=Math.PI*.75;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300);if(STORY.hacked)tScr.material.color.setRGB(.6,1.6,.8)};
@@ -4926,7 +4929,7 @@ function W2open(ctx){
   const bore=mesh(new T.CylinderGeometry(R0,R0,150,64,1,true),ink({col:0xffffff,map:boreTex,rep:[6,3],rough:.95,side:T.BackSide}));bore.rotation.z=Math.PI/2;bore.position.y=CY;bore.castShadow=false;S.add(bore);
   const fw=2*Math.sqrt(R0*R0-CY*CY);S.add(box(150,.3,fw+1,ink({col:0x2c2b28,rough:.95}),0,-.3,0));
   /* lamps along the floor and hanging lights far above */
-  for(let x=-64;x<=64;x+=16){const l=new T.PointLight(0xffd0a0,1.5,26,2);l.position.set(x,6,0);S.add(l);S.add(box(.8,.2,.8,keep(new T.MeshBasicMaterial({color:0xffe6c0})),x,6,0));const cb=box(.04,CY+R0-6,.04,mat(0x111111,.6),x,6,0);S.add(cb)}
+  for(let x=-64;x<=64;x+=16){const l=new T.PointLight(0xffd0a0,1.5,26,2);l.position.set(x,6,0);S.add(l);}
   for(let x=-66;x<=66;x+=6)for(const s2 of[-1,1]){const lm=box(.3,.15,.3,keep(new T.MeshBasicMaterial({color:0xd0b890})),x,.1,s2*(fw/2-.3));S.add(lm)}
   /* the machines, parked in two rows; they are cover */
   const MC=[0x56584f,0x4d5148,0x5c574c,0x47494b];const mach=[];
