@@ -117,6 +117,15 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #2338c9;outline-
 .w2-alien{position:absolute;left:50%;top:19%;transform:translateX(-50%);z-index:5;display:grid;justify-items:center;gap:10px;pointer-events:none;text-align:center;width:min(86vw,720px)}
 .w2-alien img{max-width:100%;height:clamp(30px,5vw,46px);filter:drop-shadow(0 0 10px rgba(170,200,255,.8));clip-path:inset(0 100% 0 0);transition:clip-path var(--d,2.4s) linear,opacity .8s}
 .w2-alien.on img{clip-path:inset(0 0 0 0)}.w2-alien p{margin:0;color:rgba(236,232,246,.86);font:italic 400 clamp(13px,1.7vw,17px)/1.45 Georgia,serif;opacity:0;transition:opacity 1.2s .5s}.w2-alien.on p{opacity:1}.w2-alien.out img,.w2-alien.out p{opacity:0;transition:opacity .9s}
+.w2-alien.dvl img{filter:drop-shadow(0 0 8px rgba(255,255,255,.9)) drop-shadow(0 0 2px rgba(255,255,255,.9))}.w2-alien.dvl p{color:#3a0c08;text-shadow:0 0 10px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.9);font-size:clamp(15px,1.9vw,19px)}.w2-alien.dvl p b{font-weight:700;color:#7a140c}
+.w2-demi .dm-g{display:none}
+.w2-demi.dvl{top:15%;bottom:auto;width:min(720px,88vw)}.w2-demi.dvl .dm-g{display:block;margin:0 auto 10px;max-width:100%;height:clamp(28px,4.6vw,42px);filter:drop-shadow(0 0 8px rgba(255,255,255,.9)) drop-shadow(0 0 2px rgba(255,255,255,.9));clip-path:inset(0 100% 0 0);transition:clip-path var(--d,2.4s) linear}.w2-demi.dvl .dm-g.on{clip-path:inset(0 0 0 0)}
+.w2-demi.dvl .dm-t{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 8px;font:italic 400 clamp(15px,1.9vw,19px)/1.5 Georgia,serif;color:#3a0c08;text-shadow:0 0 10px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.9)}.w2-demi.dvl .dm-t b{font-weight:700;color:#7a140c}
+.w2-demi.dvl .dm-q button{background:rgba(255,255,255,.35);border:0;border-bottom:1px solid rgba(90,20,14,.45);border-radius:2px;color:#3a0c08;font:italic 400 15px Georgia,serif;padding:6px 10px;text-shadow:0 0 6px rgba(255,255,255,.9)}.w2-demi.dvl .dm-q button:hover{background:rgba(255,255,255,.6);color:#000;border-color:#7a140c}
+.w2-med{position:absolute;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 10px);transform:translateX(-50%);width:min(220px,46vw);aspect-ratio:1;z-index:5;pointer-events:none;transition:opacity .6s}.w2-med[hidden]{display:none}
+.w2-med svg{width:100%;height:100%;overflow:visible}.w2-med circle{fill:none}.w2-med .o{stroke:rgba(230,226,246,.14);stroke-width:2}.w2-med .c{stroke:rgba(235,232,255,.75);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);transition:stroke .4s;filter:drop-shadow(0 0 6px rgba(200,200,255,.6))}.w2-med .c.low{stroke:#ff5a48;filter:drop-shadow(0 0 8px rgba(255,80,60,.8))}
+.w2-med .i{stroke:rgba(235,232,255,.35);stroke-width:1.5;stroke-dasharray:3 4}.w2-med .i.on{stroke:rgba(255,255,255,.85)}.w2-med .p{stroke:#ff4a36;stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);stroke-dasharray:0 100;filter:drop-shadow(0 0 6px rgba(255,60,40,.8))}
+.w2-med .d{fill:#fff;filter:drop-shadow(0 0 8px rgba(255,255,255,.9))}.w2-med.lost{opacity:.25}
 .w2-shout{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-50%) scale(.6);color:#f3eef8;font:800 clamp(13px,1.9vw,21px)/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;width:max-content;max-width:30vw;text-align:center;transition:opacity .6s;text-shadow:0 0 14px rgba(190,210,255,.75),0 2px 6px rgba(0,0,0,.8);opacity:0;animation:w2sh 3.4s ease-out forwards}
 .w2-shout.go{animation:w2shgo 2.2s ease-in forwards}
 @keyframes w2sh{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:.9}100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}}
@@ -3867,12 +3876,14 @@ function W2open(ctx){
   const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.setValueAtTime(.18,t);g.gain.linearRampToValueAtTime(.3,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(MS);s.start(t)}
  /* voices. The devil: a deep, slow voice, a growl of low formants in syllables, no words. The greys: guttural clicks, like a wooden rattle turned very slowly */
  let VOICE=null;
+ /* while someone speaks, the music steps back so the voice is heard */
+ function duck(sec){const a=ac();const C=MUS.cur;if(!a||!C)return;const t=a.currentTime;C.g.gain.cancelScheduledValues(t);C.g.gain.setValueAtTime(C.g.gain.value,t);C.g.gain.linearRampToValueAtTime(MUSV*.4,t+.25);C.g.gain.setValueAtTime(MUSV*.4,t+sec);C.g.gain.linearRampToValueAtTime(MUSV,t+sec+1.2)}
  function devilVoice(txt){const a=ac();if(!a)return;const n=Math.min(5,.9+String(txt).replace(/<[^>]+>/g,'').length*.045),t=a.currentTime+.05;const out=a.createGain();out.gain.value=0;out.connect(MS);const r2=a.createGain();r2.gain.value=.35;out.connect(r2);r2.connect(a.rev);
-  const src=[];for(const [f,ty,v] of[[52,'sawtooth',.5],[52.6,'sawtooth',.4],[26,'sine',.6]]){const o=a.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);const og=a.createGain();og.gain.value=v;o.connect(og);src.push([o,og])}
-  const f1=a.createBiquadFilter();f1.type='bandpass';f1.Q.value=4;const f2=a.createBiquadFilter();f2.type='bandpass';f2.Q.value=6;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;src.forEach(([o,og])=>{og.connect(f1);og.connect(f2)});f1.connect(lp);f2.connect(lp);lp.connect(out);
-  const V=[[300,700],[420,950],[250,600],[520,1100],[350,800]];let k=t;while(k<t+n){const d=rs(.16,.34),v=V[(rn()*V.length)|0];f1.frequency.linearRampToValueAtTime(v[0],k+d*.4);f2.frequency.linearRampToValueAtTime(v[1],k+d*.4);out.gain.linearRampToValueAtTime(rs(.22,.32),k+d*.3);out.gain.linearRampToValueAtTime(rs(.05,.1),k+d);src[0][0].frequency.linearRampToValueAtTime(rs(46,58),k+d);k+=d}
+  const src=[];for(const [f,ty,v] of[[52,'sawtooth',.7],[52.6,'sawtooth',.55],[78,'sawtooth',.3],[26,'sine',.25]]){const o=a.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);const og=a.createGain();og.gain.value=v;o.connect(og);src.push([o,og])}
+  const f1=a.createBiquadFilter();f1.type='bandpass';f1.Q.value=2.2;const f2=a.createBiquadFilter();f2.type='bandpass';f2.Q.value=3;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const body=a.createBiquadFilter();body.type='lowpass';body.frequency.value=260;const bg=a.createGain();bg.gain.value=.3;src.forEach(([o,og])=>{og.connect(f1);og.connect(f2);og.connect(body)});f1.connect(lp);f2.connect(lp);lp.connect(out);body.connect(bg);bg.connect(out);duck(n+.6);
+  const V=[[300,700],[420,950],[250,600],[520,1100],[350,800]];let k=t;while(k<t+n){const d=rs(.16,.34),v=V[(rn()*V.length)|0];f1.frequency.linearRampToValueAtTime(v[0],k+d*.4);f2.frequency.linearRampToValueAtTime(v[1],k+d*.4);out.gain.linearRampToValueAtTime(rs(.85,1.1),k+d*.3);out.gain.linearRampToValueAtTime(rs(.18,.3),k+d);src[0][0].frequency.linearRampToValueAtTime(rs(46,58),k+d);k+=d}
   out.gain.linearRampToValueAtTime(0,t+n+.25);src.forEach(([o])=>{o.start(t);o.stop(t+n+.4)})}
- function alienVoice(dur=2.6,vol=.16){const a=ac();if(!a)return;const t0=a.currentTime+.03;const nb=noiseBuf(.05);const out=a.createGain();out.gain.value=vol;out.connect(MS);const r2=a.createGain();r2.gain.value=.5;out.connect(r2);r2.connect(a.rev);
+ function alienVoice(dur=2.6,vol=.16){const a=ac();if(!a)return;duck(dur+.5);vol*=22;const t0=a.currentTime+.03;const nb=noiseBuf(.05);const out=a.createGain();out.gain.value=vol;out.connect(MS);const r2=a.createGain();r2.gain.value=.5;out.connect(r2);r2.connect(a.rev);
   let k=t0,i=0;while(k<t0+dur){/* each tooth of the rattle: a dry knock with a throaty resonance, the teeth slowing and speeding like a crank turned by hand */const s=a.createBufferSource();s.buffer=nb;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=rs(5,9);bp.frequency.value=rs(380,760)*(1+.25*Math.sin(i*.4));const g=a.createGain();g.gain.setValueAtTime(0,k);g.gain.linearRampToValueAtTime(rs(.6,1),k+.004);g.gain.exponentialRampToValueAtTime(.001,k+rs(.03,.06));s.connect(bp);bp.connect(g);g.connect(out);s.start(k,rn()*.02,.06);
    if(i%3===0){const o=a.createOscillator();o.type='triangle';o.frequency.setValueAtTime(rs(85,120),k);o.frequency.exponentialRampToValueAtTime(55,k+.09);const og=a.createGain();og.gain.setValueAtTime(.28,k);og.gain.exponentialRampToValueAtTime(.001,k+.1);o.connect(og);og.connect(out);o.start(k);o.stop(k+.12)}
    k+=.075+.05*(1+Math.sin(i*.23))+rs(0,.02);i++}}
@@ -4655,7 +4666,7 @@ function W2open(ctx){
     'Pero esta vez debes vivirla <b>más profundamente</b>.',
     'Toma estos anteojos. Con ellos verás <b>la verdadera naturaleza de la realidad</b> dentro de la simulación.',
     'Busca la verdad bajo la ciudad. Las huellas te guiarán.'],i=>{if(i===4)gift()},()=>{busy=true;walkTo=null;STORY.glasses=true;heroDust(1,()=>{busy=false;glitchTo('street',{compose:true})},2400)})}});
-  P.afterMem=()=>{qi=1+(qi%2);setTimeout(()=>{if(cur===P&&!memOpen){if(bal)bal.kill();bal=balloon(Q[qi],{at:dv.position.clone().add(new T.Vector3(0,2.6,0)),cls:'dv'})}},700)};
+  P.afterMem=()=>{qi=1+(qi%2);setTimeout(()=>{if(cur===P&&!memOpen){if(bal)bal.kill();bal=mystic(Q[qi])}},700)};
   hero=person();hero.position.set(-11,0,13);hero.rotation.y=Math.PI*.8;
   P.solve=(ox,oz,nx,nz)=>{let x=nx,z=nz;const d=Math.hypot(x,z);if(d>34){x*=34/d;z*=34/d}const t=Math.hypot(x-.3,z-.2);if(t<1.6){x=.3+(x-.3)/t*1.6;z=.2+(z-.2)/t*1.6}const dd=Math.hypot(x-dv.position.x,z-dv.position.z);if(dvState>0&&dd<1.3){x=dv.position.x+(x-dv.position.x)/dd*1.3;z=dv.position.z+(z-dv.position.z)/dd*1.3}return [x,z]};
   P.ground=(x,z)=>{const r=Math.hypot(x,z);return .5*Math.exp(-Math.pow((r-11.1)/.9,2))};
@@ -4663,10 +4674,10 @@ function W2open(ctx){
    /* after the trance only the red sphere comes back: it drifts across the salt into the devil's raised hand, and he speaks */
    if(P.final&&o&&o.sphere){P.walk=false;hero.visible=false;hero.position.set(-2.4,0,3.4);dv.visible=true;dv.position.y=0;dvState=2;foo.forEach(f=>{f.visible=true});P.told=true;
     const sm2=keep(new T.MeshBasicMaterial({color:new T.Color(1.6,.12,.08)}));const sp=mesh(new T.SphereGeometry(.16,24,16),sm2);sp.castShadow=false;world.add(sp);const sl=new T.PointLight(0xff3020,2.2,5,2);sp.add(sl);const p0=new T.Vector3(-3,1.2,7);sp.position.copy(p0);
-    const t0=performance.now()+1400;const fly=()=>{const k=Math.max(0,Math.min(1,(performance.now()-t0)/4200)),e=k*k*(3-2*k);const hw=new T.Vector3();dv.userData.aU.wr.getWorldPosition(hw);const p1=world.worldToLocal(hw).add(new T.Vector3(0,.3,0));sp.position.lerpVectors(p0,p1,e);sp.position.y+=Math.sin(e*Math.PI)*1.2;
-     if(k<1&&cur===P)requestAnimationFrame(fly);else if(cur===P){blip(220,.6,.05,'sine');talk(['Esta esfera roja es lo que eres, sin todo lo demás.','El recorrido llegó hasta aquí.','Todo lo que viste quedará guardado en un pergamino escrito, para siempre.'],null,()=>demiShow())}};fly();
+    P.hold=true;P.holdSp=sp;P.holdM=sm2;P.holdL=sl;const t0=performance.now()+1400;const fly=()=>{const k=Math.max(0,Math.min(1,(performance.now()-t0)/4200)),e=k*k*(3-2*k);const p1=P.palmsAt();sp.position.lerpVectors(p0,p1,e);sp.position.y+=Math.sin(e*Math.PI)*1.2;
+     if(k<1&&cur===P)requestAnimationFrame(fly);else if(cur===P){P.held=true;blip(220,.6,.05,'sine');talk(['Esta esfera roja es lo que eres, sin todo lo demás.','El recorrido llegó hasta aquí.','Todo lo que viste quedará guardado en un pergamino escrito, para siempre.'],null,()=>demiShow())}};fly();
     resize();camT.copy(V3(-1.5,0,4));camTS.copy(camT);fade.classList.remove('on');subEl.textContent='';return}
-   if(P.final){hero.position.set(-2.6,0,7.4);hero.rotation.y=Math.PI*.9;dv.visible=true;dv.position.y=0;dvState=2;foo.forEach(f=>{f.visible=true});setTimeout(()=>{if(cur===P&&!demiOpen){bal=balloon(QF,{at:dv.position.clone().add(new T.Vector3(0,2.6,0)),cls:'dv'});setTimeout(()=>{if(cur===P&&!demiOpen)say('Clic en el diablo.',6000)},4000)}},1600)}
+   if(P.final){hero.position.set(-2.6,0,7.4);hero.rotation.y=Math.PI*.9;dv.visible=true;dv.position.y=0;dvState=2;foo.forEach(f=>{f.visible=true});setTimeout(()=>{if(cur===P&&!demiOpen){bal=mystic(QF);setTimeout(()=>{if(cur===P&&!demiOpen)say('Clic en el diablo.',6000)},4000)}},1600)}
    resize();world.add(hero);P.sl=sl;camT.copy(hero.position);camTS.copy(hero.position);fade.classList.remove('on');subEl.textContent='';if(!P.final)setTimeout(()=>{if(cur===P)say('Camina hacia el árbol.',5000)},1400)};
   const clipUp=[new T.Plane(new T.Vector3(0,1,0),0)],clipDn=[new T.Plane(new T.Vector3(0,-1,0),0)];
   /* reflections are drawn small into their own picture, then laid faintly into the salt by its shader */
@@ -4675,8 +4686,10 @@ function W2open(ctx){
    const bg=S.background;S.background=null;gnd.visible=false;sc.visible=false;world.scale.y=-1;world.updateMatrixWorld(true);R.clippingPlanes=clipDn;R.setRenderTarget(rRT);R.setClearColor(0,0);R.clear();R.render(S,cam);
    world.scale.y=1;world.updateMatrixWorld(true);gnd.visible=true;sc.visible=true;R.clippingPlanes=[];R.setRenderTarget(prt);
    R.autoClear=false;R.clear();const a=W/H;bdc.left=-a;bdc.right=a;bdc.updateProjectionMatrix();R.render(BD,bdc);R.clearDepth();R.clippingPlanes=clipUp;R.render(S,cam);R.clippingPlanes=[];S.background=bg;R.autoClear=true};
+  /* where the sphere rests: between his two palms, held out in front of him */
+  const wa=new T.Vector3(),wb=new T.Vector3();P.palmsAt=()=>{const u=dv.userData;u.aU.wr.getWorldPosition(wa);u.aP.wr.getWorldPosition(wb);const m=world.worldToLocal(wa.add(wb).multiplyScalar(.5));return m.add(new T.Vector3(0,-.1,0))};
   P.exit=()=>{VOICE=null;rRT.dispose()};
-  const fv=new T.Vector3();P.focus=()=>dvState>0&&Math.hypot(hero.position.x-dv.position.x,hero.position.z-dv.position.z)<6?fv.copy(hero.position).add(dv.position).multiplyScalar(.5).setY(1.1):fv.copy(hero.position).lerp(new T.Vector3(0,0,0),.55).setY(4.6);
+  const fv=new T.Vector3();P.focus=()=>P.hold?fv.copy(dv.position).setY(1.25):dvState>0&&Math.hypot(hero.position.x-dv.position.x,hero.position.z-dv.position.z)<6?fv.copy(hero.position).add(dv.position).multiplyScalar(.5).setY(1.1):fv.copy(hero.position).lerp(new T.Vector3(0,0,0),.55).setY(4.6);
   let spawn=0;
   P.update=(dt,t)=>{clock+=dt;gm.uniforms.uT.value=clock;tm.uniforms.uT.value=clock;sl.target.position.copy(hero.position);sl.position.copy(hero.position).addScaledVector(sl.userData.dir,30);
    if(heroSp>.4&&clock-lastRip>.36){lastRip=clock;addRip(hero.position.x,hero.position.z)}
@@ -4686,14 +4699,16 @@ function W2open(ctx){
    /* the devil rises out of the salt water when you reach the tree */
    const hp=hero.position,dh=Math.hypot(hp.x,hp.z);
    if(dvState===0&&dh<4.6){dvState=1;dv.visible=true;dvT=0;rumble(2.4,.25);swoosh(2.4,true);for(let i=0;i<4;i++)setTimeout(()=>addRip(dv.position.x+rs(-.6,.6),dv.position.z+rs(-.6,.6)),i*300);hush()}
-   if(dvState===1){dvT+=dt;const k=sm(0,2.6,dvT);dv.position.y=lerp(-2.8,0,k);if(dvT>2.8){dvState=2;bal=balloon(Q[0],{at:dv.position.clone().add(new T.Vector3(0,2.6,0)),cls:'dv'});setTimeout(()=>{if(cur===P&&dvState===2&&!memOpen)say('Clic en el diablo.',6000)},4000)}}
-   if(dvState>0){const u=dv.userData;{const hx=hp.x-dv.position.x,hz=hp.z-dv.position.z,hl=Math.hypot(hx,hz)||1;dv.rotation.y=Math.atan2(hx/hl+P.dir.x*2.4,hz/hl+P.dir.z*2.4)}u.body.position.y=u.by+Math.sin(clock*1.2)*.02;u.head.rotation.z=Math.sin(clock*.7)*.04;
+   if(dvState===1){dvT+=dt;const k=sm(0,2.6,dvT);dv.position.y=lerp(-2.8,0,k);if(dvT>2.8){dvState=2;bal=mystic(Q[0],12000);setTimeout(()=>{if(cur===P&&dvState===2&&!memOpen)say('Clic en el diablo.',6000)},4000)}}
+   if(dvState>0){const u=dv.userData;if(P.hold)dv.rotation.y=Math.atan2(P.dir.x,P.dir.z);else{const hx=hp.x-dv.position.x,hz=hp.z-dv.position.z,hl=Math.hypot(hx,hz)||1;dv.rotation.y=Math.atan2(hx/hl+P.dir.x*2.4,hz/hl+P.dir.z*2.4)}u.body.position.y=u.by+Math.sin(clock*1.2)*.02;u.head.rotation.z=Math.sin(clock*.7)*.04;
     /* the pointing arm follows you: shoulder aims, elbow keeps a slight natural bend */
     const lt=dv.worldToLocal(hp.clone().add(new T.Vector3(0,1.3,0)));const d=lt.sub(u.aP.sh.position.clone().add(u.body.position));
-    const yaw2=cl(Math.atan2(d.x,d.z),-.7,.5),pit=cl(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.8,.5);u.aP.sh.rotation.order='YXZ';u.aP.sh.rotation.set(-Math.PI/2-pit,yaw2,0);u.aP.el.rotation.set(-.18,0,0);u.aP.wr.rotation.set(-.05,0,0);
+    if(P.hold){/* both arms held out in front, a little low, hands turned so the palms face each other around the sphere */for(const [A,s2] of[[u.aU,1],[u.aP,-1]]){A.sh.rotation.order='YXZ';A.sh.rotation.set(-Math.PI/2+.6,-s2*.36,0);A.el.rotation.set(-.4,0,0);A.wr.rotation.set(0,s2*Math.PI/2,0)}u.dia.visible=false;
+     if(P.held&&P.holdSp){P.holdSp.position.copy(P.palmsAt());const bl=.5+.5*Math.sin(clock*7);const pul=bl>.5?1:.25;P.holdM.color.setRGB(pul>.5?1.05:.32,pul>.5?.05:.015,pul>.5?.035:.012);P.holdL.intensity=.6+2.4*pul;P.holdSp.scale.setScalar(1+bl*.08)}}
+    else{const yaw2=cl(Math.atan2(d.x,d.z),-.7,.5),pit=cl(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.8,.5);u.aP.sh.rotation.order='YXZ';u.aP.sh.rotation.set(-Math.PI/2-pit,yaw2,0);u.aP.el.rotation.set(-.18,0,0);u.aP.wr.rotation.set(-.05,0,0)}
     /* the diamond hovers over the raised finger */
-    const fw=new T.Vector3();u.aU.wr.getWorldPosition(fw);const lp=dv.worldToLocal(fw);u.dia.position.set(lp.x,lp.y+1.0+Math.sin(clock*1.6)*.05,lp.z);u.dia.rotation.y=clock*.6}
-   {const zt=dvState>0&&dh<6.5?(mob?5.2:5.6):(mob?11:12.5);if(Math.abs(zoomV-zt)>.01){zoomV=lerp(zoomV,zt,1-Math.exp(-dt*1.5));resize()}}
+    if(!P.hold){const fw=new T.Vector3();u.aU.wr.getWorldPosition(fw);const lp=dv.worldToLocal(fw);u.dia.position.set(lp.x,lp.y+1.0+Math.sin(clock*1.6)*.05,lp.z);u.dia.rotation.y=clock*.6}}
+   {const zt=P.hold?(mob?4.4:4.2):dvState>0&&dh<6.5?(mob?5.2:5.6):(mob?11:12.5);if(Math.abs(zoomV-zt)>.01){zoomV=lerp(zoomV,zt,1-Math.exp(-dt*1.5));resize()}}
    /* the red spheres rise from the ground like foo fighters and hover */
    foo.forEach((f,i)=>{if(!f.visible)return;const u=f.userData;u.y=lerp(u.y,u.h,1-Math.exp(-dt*1.2));const a=u.a+clock*.15*u.s;f.position.set(dv.position.x+Math.cos(a)*u.r,u.y+Math.sin(clock*2*u.s+i)*.12,dv.position.z+Math.sin(a)*u.r)})};
   return P};
@@ -4758,7 +4773,9 @@ function W2open(ctx){
  let GICON=null;function gIcons(){if(GICON)return GICON;const mk=(ch,col)=>ctex(canv(64,64,(g,w,h)=>{g.fillStyle='rgba(10,10,12,.55)';g.beginPath();g.arc(32,32,26,0,7);g.fill();g.fillStyle=col;g.font='900 40px Inter,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,32,34)}));GICON={q:mk('?','#f2efe6'),s:mk('?','#f2b84a'),x:mk('!','#ff4a36')};return GICON}
  function guard(o){const p=person({npc:true,uniq:true,reptile:true,guardP:1,top:o.hivis?0xc8f53a:0x1e2833,bot:o.hivis?0x1c2533:0x1b232c,shoe:0x0c0c0e,cap:o.hivis?0x1c2533:0x161d25,hairStyle:'short',longSleeve:true,rifle:o.armed,light:o.light});S.add(p);p.position.copy(o.at||V3(0,0,0));
   const cone=mesh(new T.CircleGeometry(1,28,-(o.fov||.55),(o.fov||.55)*2),keep(new T.MeshBasicMaterial({color:o.coneCol||0xfff0c8,transparent:true,opacity:o.coneA!=null?o.coneA:.09,depthWrite:false,blending:T.AdditiveBlending})));cone.castShadow=cone.receiveShadow=false;cone.rotation.x=-Math.PI/2;cone.position.y=.03;S.add(cone);
-  let spot=null;if(false){spot=new T.SpotLight(0xfff1d6,0,o.range*1.6,o.fov*1.1,.5,1.2);spot.position.set(0,1.3,0);S.add(spot);S.add(spot.target)}
+  let spot=null,beam=null;if(o.torch){/* a real flashlight: a spot that lights the floor ahead and a faint beam in the air, both swinging with him */spot=new T.SpotLight(0xfff0d0,o.torchI||5,(o.range||8)*1.25,(o.fov||.42)*1.05,.85,1.3);spot.castShadow=false;S.add(spot);S.add(spot.target);
+   const L=(o.range||8)*.9,R=Math.tan((o.fov||.42))*L;const bg=new T.ConeGeometry(R,L,24,1,true);bg.translate(0,-L/2,0);bg.rotateX(-Math.PI/2);const bt=ctex(canv(8,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);/* alpha maps read brightness, not transparency */gr.addColorStop(0,'#000');gr.addColorStop(.6,'#3a3a3a');gr.addColorStop(1,'#d0d0d0');g.fillStyle=gr;g.fillRect(0,0,w,h)}));
+   beam=mesh(bg,keep(new T.MeshBasicMaterial({color:0xffe8c0,alphaMap:bt,transparent:true,opacity:.075,depthWrite:false,blending:T.AdditiveBlending,side:T.FrontSide})));beam.castShadow=beam.receiveShadow=false;beam.renderOrder=4;S.add(beam)}
   const ic=new T.Sprite(keep(new T.SpriteMaterial({map:gIcons().q,transparent:true,depthTest:false,opacity:0})));ic.scale.set(.46,.46,1);ic.renderOrder=20;S.add(ic);
   const G={p,cone,spot,ic,sus:0,mode:'calm',last:null,lostT:0,srch:0,state:o.state||'patrol',route:o.route||null,ri:0,wait:0,ph:0,sp:0,face:o.face||0,range:o.range||7,fov:o.fov||.55,seeT:0,lightOn:!!o.lightOn,home:(o.at||V3(0,0,0)).clone(),target:null,
    /* walks a route found around obstacles, re-planned now and then; never presses against a wall */
@@ -4766,7 +4783,7 @@ function W2open(ctx){
     const w=G.path[0];if(!w)return true;const bx=p0.x,bz=p0.z;if(G.moveTo(w[0],w[1],speed,dt)){G.path.shift();if(!G.path.length)return true}
     /* stuck? pick another way next frame */if(Math.hypot(p0.x-bx,p0.z-bz)<speed*dt*.2){G.stk=(G.stk||0)+dt;if(G.stk>.6){G.stk=0;G.path=null;return true}}else G.stk=0;return false},
    moveTo(tx,tz,speed,dt){const p0=p.position;const dx=tx-p0.x,dz=tz-p0.z,L=Math.hypot(dx,dz);if(L<.08){G.sp=lerp(G.sp,0,1-Math.exp(-dt*8));return true}const s2=Math.min(L,speed*dt);let nx=p0.x+dx/L*s2,nz=p0.z+dz/L*s2;if(cur.solveG){const q=cur.solveG(p0.x,p0.z,nx,nz);nx=q[0];nz=q[1]}p0.x=nx;p0.z=nz;G.face=Math.atan2(dx,dz);G.sp=lerp(G.sp,speed,1-Math.exp(-dt*8));return false},
-   sees(){if(!hero)return false;const hp=hero.position,gp=p.position;const dx=hp.x-gp.x,dz=hp.z-gp.z,d=Math.hypot(dx,dz);if(d>G.range)return false;let a=Math.atan2(dx,dz)-G.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>G.fov&&d>1.1)return false;if(cur.hidden&&cur.hidden(hp)&&d>1.15)return false;return los(gp,hp,cur.occ||[])},
+   sees(){if(!hero)return false;const hp=hero.position,gp=p.position;const dx=hp.x-gp.x,dz=hp.z-gp.z,d=Math.hypot(dx,dz);if(d>G.range)return false;let a=Math.atan2(dx,dz)-(G.bdir!=null?G.bdir:G.face);a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>G.fov&&d>1.1)return false;if(cur.hidden&&cur.hidden(hp)&&d>1.15)return false;return los(gp,hp,cur.occ||[])},
    /* how a guard reacts, the same everywhere: something catches his eye (?) and he stops and turns to look; if he keeps seeing you, he is sure (!) and runs after you;
       lose him from sight and he goes to where he last saw you and looks around (?) before giving up and going back to what he was doing. He only gets you if he reaches you. */
    brain(dt,t,O){const seen=G.sees();const hp=hero.position,gp=p.position;const d=Math.hypot(hp.x-gp.x,hp.z-gp.z);if(seen)G.last=hp.clone();const rate=(1.3+2.8*(1-Math.min(1,d/G.range)))*(heroSp>3.8?1.6:1);
@@ -4778,7 +4795,8 @@ function W2open(ctx){
     const I=gIcons();ic.material.map=G.mode==='chase'?I.x:G.mode==='search'?I.s:I.q;ic.material.opacity=lerp(ic.material.opacity,G.mode==='calm'?0:G.mode==='sus'?Math.min(1,.35+G.sus):1,.2);ic.position.set(gp.x,2.25+Math.sin(t*5)*.03,gp.z)},
    update(dt,t){let d=p.rotation.y;let df=G.face-d;df=Math.atan2(Math.sin(df),Math.cos(df));p.rotation.y+=df*Math.min(1,dt*7);G.ph+=dt*G.sp*3.1;animPerson(p,G.ph,G.sp,t);
     cone.position.set(p.position.x,.03,p.position.z);cone.rotation.z=p.rotation.y-Math.PI/2;cone.scale.setScalar(G.range);cone.visible=false;
-    if(spot){spot.intensity=0;spot.position.set(p.position.x,1.3,p.position.z);spot.target.position.set(p.position.x+Math.sin(p.rotation.y)*6,0,p.position.z+Math.cos(p.rotation.y)*6)}}};
+    if(spot){const ry=p.rotation.y+Math.sin(t*1.3+G.ph*.2)*.12;const hx=p.position.x+Math.sin(p.rotation.y-.5)*.28,hz=p.position.z+Math.cos(p.rotation.y-.5)*.28;spot.position.set(hx,1.25,hz);spot.target.position.set(hx+Math.sin(ry)*6,0,hz+Math.cos(ry)*6);G.bdir=ry;
+     if(beam){beam.position.set(hx,1.25,hz);beam.rotation.set(0,0,0);beam.lookAt(hx+Math.sin(ry)*6,0,hz+Math.cos(ry)*6)}}}};
   return G}
  /* a subtle prompt drawn in the world: a soft pulsing ring where something can be used */
  function marker(x,z,r=.5){const m=mesh(new T.RingGeometry(r*.8,r,40),keep(new T.MeshBasicMaterial({color:0xfff6e6,transparent:true,opacity:0,depthWrite:false})));m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);m.castShadow=m.receiveShadow=false;S.add(m);return m}
@@ -5072,7 +5090,7 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   OB.push(...CB);OB.push([21.3,22,DZ-.9,DZ+.9]);OB.push([BXX-.5,BXX+.5,-16,BXZ+.2]);const obS=boxSolver(OB,.26);
   P.solve=(ox,oz,nx,nz)=>{const q=obS(ox,oz,cl(nx,-21.4,21.2),cl(nz,-15.5,15.4));return [cl(q[0],-21.4,21.2),cl(q[1],-15.5,15.4)]};
   P.solveG=P.solve;P.ground=()=>0;
-  const torch=heroTorch(hero,2.6);torch.set(0);const setLights=on=>{lights=on;hemi.intensity=on?.8:.78;hemi.color.setHex(on?0xaab6c0:0x7f8da0);key.intensity=on?.55:.22;heroL.intensity=0;torch.set(on?0:1);scrM.color.setRGB(on?.5:.3,on?.65:.4,on?.72:.46);};
+  const torch={set(){}};/* no flashlight for you anywhere: in the dark the room stays dim but readable */const setLights=on=>{lights=on;hemi.intensity=on?.8:.85;hemi.color.setHex(on?0xaab6c0:0x8a98ac);key.intensity=on?.55:.22;heroL.intensity=0;torch.set(on?0:1);scrM.color.setRGB(on?.5:.3,on?.65:.4,on?.72:.46);};
   const alarm=()=>{phase='alarm';alarmBuzz(5,.05);balloon('Alarma. El guardia viene por ti y <b>es más rápido que tú</b>. Corre a la jaula de seguridad y enciérralo con la palanca de salida.',{ms:7000});gA.state='chase';gWait=.6;CRUMB.length=0;CRUMB.push([gA.p.position.x,gA.p.position.z],[1.6,-1.1],[hero.position.x,hero.position.z])};
   P.uses.push({objs:[tScr],at:V3(TX,0,TZ+.95),r:1.2,use:()=>{if(STORY.hacked){arcShow(()=>{});return}termShow(()=>{STORY.hacked=true;tScr.material.color.setRGB(.6,1.6,.8);arcShow(()=>{alarm()})})}});
   /* the cage lever works by itself while you stand at it: the moment the guard is inside and you are out, the gates drop */
@@ -5141,30 +5159,22 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   g.add(box(.02,.16,3.6,ink({col:0xb08a2a,rough:.6}),4.33,1.05,0));
   g.userData.drill=arm;return g}
  PL.tunnel=()=>{const P={camX:[-54,62],persp:true,dir:V3(.32,.4,1).normalize(),walk:true,zoom:mob?8:9.5,speed:2.8,uses:[],occ:[]};S.background=new T.Color(0x0a0b0c);S.fog=new T.Fog(0x0a0b0c,36,115);
-  S.add(new T.HemisphereLight(0xa3aaad,0x2e2823,.8));const key=sun(0xcdd3d6,.35,new T.Vector3(.2,1,.3),24);
+  S.add(new T.HemisphereLight(0x8a96a4,0x2a2622,.85));const key=sun(0xcdd3d6,.35,new T.Vector3(.2,1,.3),24);
   const R0=27,CY=24;const boreTex=ctex(canv(1024,256,(g,w,h)=>{g.fillStyle='#4e4c47';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(${rn()<.5?'255,255,255':'0,0,0'},${rs(.02,.06)})`;g.fillRect(rn()*w,rn()*h,rs(2,30),rs(1,3))}for(let y=0;y<h;y+=rs(10,30)){g.strokeStyle=`rgba(0,0,0,${rs(.05,.14)})`;g.lineWidth=rs(1,3);g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.01+y)*3);g.stroke()}}),[6,3]);
   const bore=mesh(new T.CylinderGeometry(R0,R0,150,64,1,true),ink({col:0xffffff,map:boreTex,rep:[6,3],rough:.95,side:T.BackSide}));bore.rotation.z=Math.PI/2;bore.position.y=CY;bore.castShadow=false;S.add(bore);
   const fw=2*Math.sqrt(R0*R0-CY*CY);S.add(box(150,.3,fw+1,ink({col:0x2c2b28,rough:.95}),0,-.3,0));
   /* lamps along the floor and hanging lights far above */
-  for(let x=-64;x<=64;x+=16){const l=new T.PointLight(0xffd0a0,2.4,28,2);l.position.set(x,7,-1);S.add(l);}
+  for(let x=-64;x<=64;x+=32){const l=new T.PointLight(0x9fb0c4,.7,40,2);l.position.set(x,12,-4);S.add(l);}
   for(let x=-66;x<=66;x+=6)for(const s2 of[-1,1]){const lm=box(.3,.15,.3,keep(new T.MeshBasicMaterial({color:0xd0b890})),x,.1,s2*(fw/2-.3));S.add(lm)}
   /* the machines, parked in two rows; they are cover */
   const MC=[0x56584f,0x4d5148,0x5c574c,0x47494b];const mach=[];
   [[-44,-5.5],[-30,5],[-16,-5],[-2,4.6],[12,-5.2],[26,5.2],[40,-4.8],[-36,0],[8,.2],[32,0]].forEach(([x,z],i)=>{const d=digger(MC[i%4]);d.position.set(x,0,z);d.rotation.y=i%2?Math.PI:0;S.add(d);mach.push(d);/* collisions follow what you see: the hull and tracks, and the bucket where it rests near the ground; you can pass under the raised boom */{const sg=i%2?-1:1;P.occ.push([x-4.35,x+4.55,z-2.45,z+2.45].map((v,k)=>k<2?x+(v-x)*sg:v).sort((p,q)=>0));const o=P.occ[P.occ.length-1];if(o[0]>o[1]){const tmp=o[0];o[0]=o[1];o[1]=tmp}
    const bx0=x+sg*6.3,bx1=x+sg*7.7;P.occ.push([Math.min(bx0,bx1),Math.max(bx0,bx1),z+sg*.9-.65,z+sg*.9+.65].map(v=>v));const ob=P.occ[P.occ.length-1];if(ob[2]>ob[3]){const tmp=ob[2];ob[2]=ob[3];ob[3]=tmp}}});
-  /* the shadows: the floodlights hang over the middle of the tunnel, so each machine throws a pool of dark between itself and the wall.
-     Standing in one you are hidden (your flashlight goes off): a guard only finds you there if he walks right into you. In the light, they see you. */
-  const POOLS=[];const poolTex=ctex(canv(128,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.25,'rgba(0,0,0,1)');gr.addColorStop(.8,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,w,h);const g2=g.createLinearGradient(0,0,w,0);g2.addColorStop(0,'rgba(0,0,0,1)');g2.addColorStop(.12,'rgba(0,0,0,0)');g2.addColorStop(.88,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=g2;g.fillRect(0,0,w,h)}));
-  const poolM=keep(new T.MeshBasicMaterial({color:0x000000,map:poolTex,alphaMap:poolTex,transparent:true,opacity:.9,depthWrite:false}));
-  /* the dark also has a height: a soft volume of shade over each pool, so whoever stands in it goes dim too */
-  const volTex=ctex(canv(16,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.45,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=gr;g.fillRect(0,0,w,h)}));const volM=keep(new T.MeshBasicMaterial({color:0x000000,alphaMap:volTex,transparent:true,opacity:.7,depthWrite:false,side:T.FrontSide}));
-  const addPool=(x0,x1,z0,z1,flip)=>{POOLS.push([x0,x1,z0,z1]);const m=mesh(new T.PlaneGeometry(x1-x0+1.2,z1-z0+1),poolM);m.rotation.x=-Math.PI/2;if(flip)m.rotation.z=Math.PI;m.position.set((x0+x1)/2,.03,(z0+z1)/2);m.castShadow=false;m.renderOrder=2;S.add(m);const vg=new T.PlaneGeometry(x1-x0+.6,2.4);const v=mesh(vg,volM);v.position.set((x0+x1)/2,1.2,z1+.15);v.castShadow=false;v.renderOrder=3;S.add(v)};
-  /* the pools lie on the near side of each machine, towards the camera, so you can always see yourself crouched in them */
-  [[-44,-5.5],[-30,5],[-16,-5],[-2,4.6],[12,-5.2],[26,5.2],[40,-4.8],[-36,0],[8,.2],[32,0]].forEach(([x,z])=>{if(z>2)addPool(x-3.8,x+3.8,z+2.55,fw/2-1,true);else addPool(x-3.6,x+3.6,z+2.55,z+3.95,true)});
-  const inPool=p=>POOLS.some(q=>p.x>q[0]&&p.x<q[1]&&p.z>q[2]&&p.z<q[3]);P.hidden=inPool;
+  /* no light of your own here: you are running, a light would give you away. The tunnel is dim but readable, like in Inside;
+     the guards carry flashlights, and their beams are what you have to stay out of. Behind them and between the beams, the dark hides you */
   /* the patrols never stop: each walks its own round across the tunnel, through the lit gaps between the machines */
   const ROUTES=[[[-58,0],[-50,0],[-50,-8.2],[-38,-8.2],[-38,3],[-50,3]],[[-36,-3.3],[-24,-1],[-24,8.4],[-36,8.4]],[[-22,0],[-9,0],[-9,-9],[-22,-9]],[[-8,-1.5],[5,-1.5],[5,8.5],[-8,8.5]],[[4,3.4],[18,1],[18,-9.5],[4,-9.5]],[[20,-1],[33,-3.3],[33,8.6],[20,8.6]],[[34,3.5],[47,1],[47,-9],[34,-9]],[[44,2],[56,2],[56,9],[44,9],[44,-6],[56,-6]]];
-  const GS=P.GS=ROUTES.map((r,i)=>{const g=guard({at:V3(r[0][0],0,r[0][1]),range:10,fov:.55,armed:true,state:'patrol'});g.route=r;g.ri=(i%r.length);g.zone=[r[0][0],r[0][0]];return g});
+  const GS=P.GS=ROUTES.map((r,i)=>{const g=guard({at:V3(r[0][0],0,r[0][1]),range:8.5,fov:.4,armed:true,light:true,torch:true,torchI:4,state:'patrol'});g.route=r;g.ri=(i%r.length);g.zone=[r[0][0],r[0][0]];return g});
   const heroL=new T.PointLight(0xc9d4dc,.7,3.2,2);heroL.position.set(0,1.4,.4);
   /* the end: an opening onto the cavern, bright with haze */
   const glow=mesh(new T.CircleGeometry(R0*.9,48),keep(new T.MeshBasicMaterial({color:new T.Color(1.6,1.6,1.55),transparent:true,opacity:.85})));glow.rotation.y=-Math.PI/2;glow.position.set(74,CY,0);glow.castShadow=false;S.add(glow);
@@ -5187,13 +5197,12 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   hero=person();let cp=null;
   P.solve=(ox,oz,nx,nz)=>{let x=cl(nx,-66,72),z=cl(nz,-fw/2+1,fw/2-1);for(const b of P.occ){if(b.off)continue;const r=.3;if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r){const dl=x-(b[0]-r),dr=(b[1]+r)-x,dn=z-(b[2]-r),df=(b[3]+r)-z,m=Math.min(dl,dr,dn,df);if(m===dl)x=b[0]-r;else if(m===dr)x=b[1]+r;else if(m===dn)z=b[2]-r;else z=b[3]+r}}return [x,z]};
   P.solveG=P.solve;P.ground=()=>0;
-  const torch=heroTorch(hero,2.2);P.enter=o=>{hero.add(heroL);bed('deep');setTimeout(()=>{if(cur===P&&!STORY.tunHint){STORY.tunHint=true;say('El túnel está cerrado al fondo por una reja. Avanza por las sombras.',5500)}},2500);const c=o&&o.cp;hero.position.copy(c||V3(-62,0,0));hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
+  P.enter=o=>{bed('deep');setTimeout(()=>{if(cur===P&&!STORY.tunHint){STORY.tunHint=true;say('El túnel está cerrado al fondo por una reja. Que no te alcancen las linternas.',5500)}},2500);const c=o&&o.cp;hero.position.copy(c||V3(-62,0,0));hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
   P.update=(dt,t)=>{const hp=hero.position;key.target.position.copy(hp);key.position.copy(hp).addScaledVector(key.userData.dir,30);
    /* a checkpoint halfway */
    if(hp.x>4&&!P.cpNow)P.cpNow=V3(4,0,0);
    LV.forEach(L=>pulse(L.mk,!L.on&&Math.hypot(hp.x-L.x,hp.z-L.z)<5,t));
    if(gateUp&&gate.position.y<7.5)gate.position.y+=dt*2.2;
-   const hid=inPool(hp);torch.set(hid?0:1);heroL.intensity=hid?0:.7;
    GS.forEach(g=>{g.brain(dt,t,{chase:5.0,calm:()=>{const w=g.route[g.ri];if(g.goPath(w[0],w[1],1.75,dt)){g.wait=(g.wait||0)+dt;g.sp=0;if(g.wait>.6){g.wait=0;g.ri=(g.ri+1)%g.route.length;g.path=null}}},giveUp:()=>{g.path=null}});
     g.update(dt,t)});
    hzA+=dt*(mob?2:4);while(hzA>1){hzA--;haze.add({p:V3(rs(55,72),rs(0,6),rs(-8,8)),v:V3(rs(-1.5,-.5),rs(.1,.4),rs(-.2,.2)),s0:rs(4,8),grow:1.5,L:rs(5,8),drag:.9,a:.25,c:[.85,.85,.84]})}haze.step(dt);
@@ -5258,18 +5267,30 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   const beings=[];for(let i=0;i<5;i++){const b=being();b.position.set(EX-8+i*2.2+rs(-.4,.4),0,rs(-2.6,-1.4));b.rotation.y=rs(-.4,.4);S.add(b);beings.push(b)}
   /* helicopters crossing the void */
   const helis=[chinook(),chinook()];helis.forEach((h,i)=>{h.position.set(-60+i*80,24+i*6,-30-i*14);S.add(h)});
+  /* far out in the void, more of them: triangles and discs hanging in the dark, lights slowly pulsing, some drifting */
+  const UF=[];const ufM=ink({col:0x24262a,rough:.3,metal:.85});const ulM=keep(new T.MeshBasicMaterial({color:new T.Color(1.4,1.3,1.1)}));const urM=keep(new T.MeshBasicMaterial({color:new T.Color(1.4,.25,.15)}));
+  for(let i=0;i<(mob?9:14);i++){const g=new T.Group();const tri2=i%3!==2;if(tri2){const sh=new T.Shape();sh.moveTo(0,4);sh.lineTo(3.6,-2.2);sh.lineTo(-3.6,-2.2);sh.closePath();const geo=new T.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:false});geo.rotateX(Math.PI/2);g.add(mesh(geo,ufM));for(const [x,z] of[[0,-3.4],[3,1.9],[-3,1.9]]){const lt=mesh(new T.SphereGeometry(.45,10,8),ulM);lt.position.set(x,-.3,z);g.add(lt)}const c=mesh(new T.SphereGeometry(.6,10,8),urM);c.position.set(0,-.3,0);g.add(c)}
+   else{const dk=mesh(new T.CylinderGeometry(3.2,1.2,.9,24),ufM);g.add(dk);const dm=mesh(new T.SphereGeometry(1.2,16,8,0,Math.PI*2,0,Math.PI/2),ufM);dm.position.y=.4;g.add(dm);for(let k=0;k<8;k++){const lt=mesh(new T.SphereGeometry(.28,8,6),ulM);const a2=k/8*Math.PI*2;lt.position.set(Math.cos(a2)*2.9,-.2,Math.sin(a2)*2.9);g.add(lt)}}
+   /* most hang in the abyss below the road, where the camera looks down into the dark; a few higher up, over the rock */if(i%4===3)g.position.set(rs(-90,90),rs(19,32),rs(-18,-26));else{const x=-86+i*11.5+rs(-3,3);const overH=[-52,-22,12].some(h=>Math.abs(x-h)<9.5);g.position.set(x,overH?rs(13.5,16):rs(4.5,9),rs(-6.6,-7.2))}g.scale.setScalar(g.position.z>-13?rs(.35,.7):rs(.8,1.8));g.rotation.set(rs(-.25,.25),rn()*6,rs(-.15,.15));g.userData={y0:g.position.y,ph:rn()*6,vx:rn()<.4?rs(-1.6,1.6):0};S.add(g);UF.push(g)}
   hero=person();
   /* the searchlight: a helicopter sweeps the road from end to end with a white beam; caught in it, you are found.
      Shelter under a hangar mouth or in one of the concrete booths along the wall until it has passed */
-  const HG=[-52,-22,12],SH=[-74,-37,-6,28,46];const shM=ink({col:0x5b5953,rough:.9});
-  SH.forEach(x=>{S.add(box(3.4,2.8,.3,shM,x,0,-5.55));for(const s2 of[-1,1])S.add(box(.3,2.8,2.9,shM,x+s2*1.6,0,-4.1));S.add(box(3.6,.3,3.2,shM,x,2.8,-4.1));const l=new T.PointLight(0xffd8a0,.5,4,2);l.position.set(x,2.2,-4);S.add(l)});
+  const HG=[-52,-22,12],SH=[-74,-37,-6,28,46];const boothShade=keep(new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.62,depthWrite:false})),boothShade2=keep(new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.7,depthWrite:false}));const shM=ink({col:0x5b5953,rough:.9});
+  SH.forEach(x=>{S.add(box(3.4,2.8,.3,shM,x,0,-5.55));for(const s2 of[-1,1])S.add(box(.3,2.8,2.9,shM,x+s2*1.6,0,-4.1));S.add(box(3.6,.3,3.2,shM,x,2.8,-4.1));/* under its roof it stays dark: a veil of shade over the opening darkens whoever is inside */const vl=mesh(new T.PlaneGeometry(2.9,2.8),boothShade);vl.position.set(x,1.4,-2.62);vl.castShadow=false;vl.renderOrder=3;S.add(vl);const fl2=mesh(new T.PlaneGeometry(2.9,2.6),boothShade2);fl2.rotation.x=-Math.PI/2;fl2.position.set(x,.02,-4.05);fl2.castShadow=false;S.add(fl2)});
   const safe=p=>(HG.some(h=>Math.abs(p.x-h)<7.2)&&p.z<-3.1)||(SH.some(h=>Math.abs(p.x-h)<1.25)&&p.z<-3.1);
   P.solve=(ox,oz,nx,nz)=>{const x=cl(nx,-86,EX+.5);let zmin=-2.2;if(HG.some(h=>Math.abs(x-h)<7))zmin=-6.5;else if(SH.some(h=>Math.abs(x-h)<1.15))zmin=-5.1;
    /* booth walls: you can only step in or out through the front */if(oz<-2.6&&!SH.some(h=>Math.abs(x-h)<1.15)&&!HG.some(h=>Math.abs(x-h)<7))return [ox,oz];return [x,cl(nz,zmin,2.1)]};P.ground=()=>0;
   const sHeli=chinook();sHeli.scale.setScalar(.8);sHeli.visible=false;S.add(sHeli);
   /* you never see the helicopter, you hear it: rotor thump growing as it comes, fading as it goes, panned to its side */
-  const rot=(()=>{const a=ac();if(!a)return null;const L=a.sampleRate*2,b=a.createBuffer(1,L,a.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<L;i++){v=v*.97+(Math.random()*2-1)*.03;d[i]=v*6}const src=a.createBufferSource();src.buffer=b;src.loop=true;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;const am=a.createGain();am.gain.value=.55;const lfo=a.createOscillator();lfo.frequency.value=13;const lg=a.createGain();lg.gain.value=.45;lfo.connect(lg);lg.connect(am.gain);
-   const g=a.createGain();g.gain.value=0;const pan=a.createStereoPanner?a.createStereoPanner():null;src.connect(lp);lp.connect(am);am.connect(g);if(pan){g.connect(pan);pan.connect(MS)}else g.connect(MS);src.start();lfo.start();return {g,pan,stop:()=>{try{src.stop();lfo.stop()}catch(e){}}}})();
+  /* the helicopter is heard loud and clear: the deep beat of the blades, the whine of the turbine and the roar of the air; far away it is a muffled thump,
+     overhead it fills everything, then it passes and fades to the other side */
+  const rot=(()=>{const a=ac();if(!a)return null;const sr=a.sampleRate,L=sr*2,b=a.createBuffer(1,L,sr),d=b.getChannelData(0);let v=0;for(let i=0;i<L;i++){v=v*.9+(Math.random()*2-1)*.1;d[i]=v*3}
+   const src=a.createBufferSource();src.buffer=b;src.loop=true;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;lp.Q.value=.7;
+   /* blade slap: the noise chopped about 5 times a second, two rotors slightly out of step */const am=a.createGain();am.gain.value=.25;const l1=a.createOscillator();l1.type='sawtooth';l1.frequency.value=5.1;const l1g=a.createGain();l1g.gain.value=.55;l1.connect(l1g);l1g.connect(am.gain);const l2=a.createOscillator();l2.type='sawtooth';l2.frequency.value=5.35;const l2g=a.createGain();l2g.gain.value=.4;l2.connect(l2g);l2g.connect(am.gain);
+   const thump=a.createOscillator();thump.type='sine';thump.frequency.value=48;const tg=a.createGain();tg.gain.value=0;const tl=a.createGain();tl.gain.value=.5;l1.connect(tl);tl.connect(tg.gain);thump.connect(tg);
+   const whine=a.createOscillator();whine.type='triangle';whine.frequency.value=1460;const wg=a.createGain();wg.gain.value=.05;whine.connect(wg);const roar=a.createBiquadFilter();roar.type='bandpass';roar.frequency.value=900;roar.Q.value=.6;const rg=a.createGain();rg.gain.value=.25;
+   const g=a.createGain();g.gain.value=0;const pan=a.createStereoPanner?a.createStereoPanner():null;src.connect(lp);lp.connect(am);am.connect(g);tg.connect(g);wg.connect(g);src.connect(roar);roar.connect(rg);rg.connect(g);if(pan){g.connect(pan);pan.connect(MS)}else g.connect(MS);
+   [src,l1,l2,thump,whine].forEach(n=>n.start());return {g,pan,lp,wg,rg,whine,stop:()=>{[src,l1,l2,thump,whine].forEach(n=>{try{n.stop()}catch(e){}})}}})();
   const prevExit=P.exit;P.exit=()=>{if(rot)rot.stop();if(prevExit)prevExit()};const beamM=keep(new T.MeshBasicMaterial({color:0xfff6e0,transparent:true,opacity:.13,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
   const beam=mesh(new T.ConeGeometry(3.2,22,24,1,true),beamM);beam.castShadow=false;S.add(beam);const spotM=keep(new T.MeshBasicMaterial({color:0xfff6e0,map:ctex(canv(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.62,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)})),transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false}));
   const spot=mesh(new T.CircleGeometry(3.2,40),spotM);spot.rotation.x=-Math.PI/2;spot.castShadow=false;S.add(spot);const spL=new T.PointLight(0xfff2d8,0,14,2);S.add(spL);
@@ -5280,18 +5301,18 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   P.uses.push({objs:[pool,edge],auto:true,at:V3(EX,0,0),r:1.6,use:()=>{if(busy||rite)return;busy=true;walkTo=null;hush();const hp=hero.position;hero.rotation.y=Math.PI/2;
    rite={t:0,from:beings.map(b=>b.position.clone()),to:beings.map((b,i)=>{const a=Math.PI*.15+i/beings.length*Math.PI*1.7;return V3(hp.x+Math.cos(a)*1.7-.2,0,hp.z+Math.sin(a)*1.7)})};zap&&zap(3,.12)}});
   P.focus=()=>V3(hero.position.x,Math.max(hero.position.y,0)+2,hero.position.z);
-  heroTorch(hero,2.2);P.enter=()=>{hero.add(heroL0);bed('deep');hero.position.set(-84,0,0);hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
+  P.enter=()=>{hero.add(heroL0);bed('deep');hero.position.set(-84,0,0);hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
   P.update=(dt,t)=>{const hp=hero.position;key.target.position.copy(hp);key.position.copy(hp).addScaledVector(key.userData.dir,30);
-   ufo.position.y=5+Math.sin(t*.7)*.25;ufo.rotation.y=Math.sin(t*.2)*.2;
+   ufo.position.y=5+Math.sin(t*.7)*.25;UF.forEach(g=>{const u2=g.userData;g.position.y=u2.y0+Math.sin(t*.4+u2.ph)*1.2;g.position.x+=u2.vx*dt;if(g.position.x>110)g.position.x=-110;if(g.position.x<-110)g.position.x=110;g.rotation.y+=dt*.05});ulM.color.setScalar(.9+Math.sin(t*2.2)*.5);ufo.rotation.y=Math.sin(t*.2)*.2;
    /* the sweep */
    if(SL.state==='wait'){SL.t-=dt;beam.visible=spot.visible=false;spL.intensity=0;if(SL.t<=0&&!rite){SL.state='sweep';SL.x=SL.dir>0?-100:78;if(!STORY.slHint){STORY.slHint=true;balloon('Un reflector barre el camino. <b>Escóndete</b> en un hangar o en una caseta hasta que pase.',{ms:6000})}blip(520,.4,.05,'sine')}}
    else{SL.x+=SL.dir*7.5*dt;const bx=SL.x;beam.visible=spot.visible=true;
-    /* the beam searches across the road as it goes; if it passes near you in the open it leans your way */const near=Math.abs(hp.x-bx)<6&&!safe(hp);SL.z=lerp(SL.z||0,near?cl(hp.z,-2,2):Math.sin(t*1.3)*1.6,1-Math.exp(-dt*(near?2.2:1.2)));
-    spot.position.set(bx,.03,SL.z);beam.position.set(bx,11,SL.z*.5-.6);beam.rotation.x=-SL.z*.05;spL.position.set(bx,5,SL.z);spL.intensity=2.2;sHeli.position.set(bx,23,-1.2);sHeli.rotation.y=SL.dir>0?0:Math.PI;sHeli.userData.r0.rotation.y+=dt*16;sHeli.userData.r1.rotation.y-=dt*16;
+    /* the beam searches across the road as it goes; if it passes near you in the open it leans your way */const near=Math.abs(hp.x-bx)<6&&!safe(hp);const nb=SH.reduce((m,h)=>Math.min(m,Math.abs(bx-h)),99);/* over a booth the beam keeps to the road: no light gets in under its roof */let zt=near?cl(hp.z,-2,2):Math.sin(t*1.3)*1.6;if(nb<4.2)zt=Math.max(zt,1.2);SL.z=lerp(SL.z||0,zt,1-Math.exp(-dt*(near?2.2:1.2)));
+    spot.position.set(bx,.03,SL.z);beam.position.set(bx,11,SL.z*.5-.6);beam.rotation.x=-SL.z*.05;spL.position.set(bx,5,SL.z);const inB=SH.some(h=>Math.abs(hp.x-h)<1.25)&&hp.z<-3.1;spL.intensity=inB&&Math.abs(hp.x-bx)<6?0:2.2;spot.position.y=nb<1.9?2.98:.03;sHeli.position.set(bx,23,-1.2);sHeli.rotation.y=SL.dir>0?0:Math.PI;sHeli.userData.r0.rotation.y+=dt*16;sHeli.userData.r1.rotation.y-=dt*16;
     if(!busy&&!rite&&Math.hypot(hp.x-bx,hp.z-SL.z)<2.9&&!safe(hp)){if(!SL.seen)blip(780,.25,.06,'square');SL.seen+=dt;spotM.color.setRGB(1,.35,.3);if(SL.seen>.6){SL.seen=0;lose('El reflector te encontró.')}}else{SL.seen=Math.max(0,SL.seen-dt*2);spotM.color.setRGB(1,.96,.88)}
     if((SL.dir>0&&SL.x>80)||(SL.dir<0&&SL.x<-102)){SL.state='wait';SL.t=4;SL.dir*=-1}}
    if(SL.state==='wait'){sHeli.position.set(SL.dir>0?-130:110,23,-1.2)}
-   if(rot){/* during the pause it is turning round just off the map, so it is heard before it is seen */const hx=SL.state==='wait'?(SL.dir>0?-112:90)+(SL.dir>0?1:-1)*(4-SL.t)*3:SL.x;const dd=Math.abs(hx-hp.x);const v=Math.max(0,1-dd/70);const a=ac();if(a){rot.g.gain.setTargetAtTime(v*v*.16,a.currentTime,.15);if(rot.pan)rot.pan.pan.setTargetAtTime(Math.max(-1,Math.min(1,(hx-hp.x)/30)),a.currentTime,.15)}}
+   if(rot){/* during the pause it is turning round just off the map, so it is heard before it is seen */const hx=SL.state==='wait'?(SL.dir>0?-112:90)+(SL.dir>0?1:-1)*(4-SL.t)*3:SL.x;const dd=Math.abs(hx-hp.x);const v=1/(1+Math.pow(dd/16,2));const a=ac();if(a){const n=a.currentTime;rot.g.gain.setTargetAtTime(v*1.15,n,.12);rot.lp.frequency.setTargetAtTime(380+v*2400,n,.12);rot.wg.gain.setTargetAtTime(.012+v*.07,n,.12);rot.rg.gain.setTargetAtTime(.08+v*.5,n,.12);const app=(SL.dir>0?hp.x-hx:hx-hp.x)>0?1:-1;rot.whine.frequency.setTargetAtTime(1460*(1+app*.03*v),n,.2);if(rot.pan)rot.pan.pan.setTargetAtTime(Math.max(-1,Math.min(1,(hx-hp.x)/24)),n,.12)}}
    helis.forEach((h,i)=>{h.position.x+=dt*(i?-6:7);if(h.position.x>120)h.position.x=-120;if(h.position.x<-120)h.position.x=120;h.rotation.y=i?Math.PI:0;h.userData.r0.rotation.y+=dt*14;h.userData.r1.rotation.y-=dt*14});
    if(rite){rite.t+=dt;const k=sm(0,3,rite.t),g2=sm(2.6,6.2,rite.t);beings.forEach((b,i)=>{b.position.lerpVectors(rite.from[i],rite.to[i],k);b.position.y=Math.abs(Math.sin(rite.t*6+i))*.06*(1-k);b.lookAt(hp.x,0,hp.z);b.userData.halo.intensity=2+g2*9;b.userData.halo.distance=4+g2*10;b.userData.skin.emissive.setRGB(.35+g2*2.2,.36+g2*2.2,.4+g2*2.4);b.userData.eyeM.color.setRGB(3+g2*4,3+g2*4,3.2+g2*4)});
     cur.needPost=true;post.u.uFlash.value=sm(4.4,6.8,rite.t)*3.2;if(heroL0)heroL0.intensity=g2*3;
@@ -5324,7 +5345,12 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   const dust=flipSys('fx_smoke',mob?60:120,false);const motes=flipSys('fx_smoke',mob?80:160,false);
   const meshesOf=o=>{const out=[];o.traverse(m=>{if(m.isMesh)out.push(m)});return out};
   const PARTS=[[...meshesOf(u.aL.hand),...meshesOf(u.aR.hand)],[...meshesOf(u.lL.kn),...meshesOf(u.lR.kn)],[...meshesOf(u.aL.sh),...meshesOf(u.aR.sh)],[...meshesOf(u.lL.hp),...meshesOf(u.lR.hp)],meshesOf(u.head),meshesOf(hero)];
-  const vanish=list=>{list.forEach(m=>{if(!m.visible)return;const wp=new T.Vector3();m.getWorldPosition(wp);for(let k=0;k<4;k++)dust.add({p:wp.clone().add(V3(rs(-.06,.06),rs(-.06,.06),rs(-.06,.06))),v:V3(rs(-.2,.2),rs(.3,.8),rs(-.2,.2)),s0:rs(.06,.12),grow:1.4,L:rs(1.4,2.2),drag:.4,a:.5,c:[.95,.93,1]});m.visible=false});swoosh(1.1,false)};
+  /* the body comes apart into particles that drift out a moment and then are drawn together into one point, where the red sphere forms */
+  const GN=mob?900:1800,gpos=new Float32Array(GN*3),gcol=new Float32Array(GN*3),GP=[];const gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(gpos,3));gg.setAttribute('color',new T.BufferAttribute(gcol,3));
+  const gpts=new T.Points(gg,keep(new T.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false})));gpts.frustumCulled=false;S.add(gpts);let gathered=0,spawned=0;
+  const vanish=list=>{list.forEach(m=>{if(!m.visible)return;m.updateMatrixWorld(true);const pa=m.geometry.attributes.position;const n=Math.min(36,pa.count);const c=m.material.color;for(let k=0;k<n&&GP.length<GN;k++){const vi=(Math.random()*pa.count)|0;const p=V3(pa.getX(vi),pa.getY(vi),pa.getZ(vi)).applyMatrix4(m.matrixWorld);GP.push({p,v:V3(rs(-.35,.35),rs(.1,.6),rs(-.35,.35)),t:0,c0:[c.r,c.g,c.b]});spawned++}m.visible=false});swoosh(1.1,false)};
+  const gStep=(dt,tg)=>{for(let i=GP.length-1;i>=0;i--){const q=GP[i];q.t+=dt;if(q.t<.6){q.p.addScaledVector(q.v,dt);q.v.multiplyScalar(Math.exp(-dt*1.5))}else{const d=tg.clone().sub(q.p);const L=d.length();if(L<.04){GP.splice(i,1);gathered++;continue}const sp=Math.min(L/dt,(q.t-.6)*2.2+.4);q.v.lerp(d.multiplyScalar(sp/L),1-Math.exp(-dt*3));q.p.addScaledVector(q.v,dt)}}
+   for(let i=0;i<GN;i++){if(i<GP.length){const q=GP[i];gpos[i*3]=q.p.x;gpos[i*3+1]=q.p.y;gpos[i*3+2]=q.p.z;const r=Math.min(1,Math.max(0,q.t-.6)/1.4);gcol[i*3]=lerp(q.c0[0],1.2,r);gcol[i*3+1]=lerp(q.c0[1],.12,r);gcol[i*3+2]=lerp(q.c0[2],.08,r)}else{gpos[i*3+1]=-99}}gg.attributes.position.needsUpdate=true;gg.attributes.color.needsUpdate=true};
   const restore=()=>PARTS.forEach(l=>l.forEach(m=>m.visible=true));
   /* their tongue: glyphs drawn on the spot, never the same twice, revealed as the rattle speaks; the gist of it comes underneath */
   const glyphs=n=>{const W=30,H=44,c=document.createElement('canvas');c.width=n*W+20;c.height=H+8;const g=c.getContext('2d');g.strokeStyle='#eef2ff';g.lineCap='round';g.lineWidth=2.4;
@@ -5335,34 +5361,45 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   const sayAll=(ms,cb)=>{let i=0;const nx=()=>{if(i>=ms.length){cb&&cb();return}speak(ms[i],nx,(i*2+si)%6);i++};nx()};
   const STEPS=[
    {say:['Llegaste a la orilla de lo que eres.','No sostengas nada. Solo quédate.']},
-   {say:['Lo que recuerdas se desprende de ti como polvo de una lámpara.'],dur:9,drain:.33,tempt:true},
-   {say:['El nombre era una cuerda atada a la orilla. La soltamos.'],dur:8,drain:.6},
-   {say:['Lo que amaste no se pierde: vuelve al río del que vino.'],dur:9,drain:.85,tempt:true},
-   {say:['La forma era un reflejo sobre el agua. Deja que el agua se calme.'],dur:9,body:true},
+   {say:['Lo que recuerdas se desprende de ti como polvo de una lámpara.'],dur:8,drain:.33,lv:0},
+   {say:['El nombre era una cuerda atada a la orilla. La soltamos.'],dur:8,drain:.6,lv:1},
+   {say:['Lo que amaste no se pierde: vuelve al río del que vino.'],dur:9,drain:.85,lv:2},
+   {say:['La forma era un reflejo sobre el agua. Deja que el agua se calme.'],dur:10,body:true,lv:3},
    {say:['Esto queda. Esto eres.','Ahora ve.'],end:true}];
-  let si=0,trial=null,moved=false,hinted=false;const onIn=()=>{if(trial)moved=true};
-  const prog=document.createElement('div');prog.className='w2-still';prog.innerHTML='<i></i><span>Quédate quieto</span>';prog.hidden=true;host.appendChild(prog);
-  /* the lure: a warm light rises from you, like a memory that wants to be held; reaching for it is holding on */
-  const lureM=keep(new T.MeshBasicMaterial({color:new T.Color(1.6,1.2,.6),transparent:true,opacity:0}));const lure=mesh(new T.SphereGeometry(.07,14,10),lureM);lure.castShadow=false;S.add(lure);const lureL=new T.PointLight(0xffc070,0,3,2);S.add(lureL);
+  let si=0,trial=null,hinted=false;
+  /* the concentration: a point you have to keep in the centre while the trance keeps pulling it away. Drag (or move the mouse), arrows / WASD or a gamepad stick bring it back.
+     Inside the small ring the step advances; outside, your concentration drains, and if it runs out you are thrown back to the road, before the searchlight */
+  const med=document.createElement('div');med.className='w2-med';med.hidden=true;med.innerHTML='<svg viewBox="-130 -130 260 260"><circle class="o" r="118"/><circle class="c" r="118" pathLength="100"/><circle class="i" r="27"/><circle class="p" r="34" pathLength="100"/><circle class="d" r="9"/></svg>';host.appendChild(med);
+  const mC=med.querySelector('.c'),mP=med.querySelector('.p'),mD=med.querySelector('.d'),mI=med.querySelector('.i');
+  const M={x:0,y:0,vx:0,vy:0,conc:1,ph:[rn()*6,rn()*6,rn()*6,rn()*6],kick:2.5,keys:{}};let lastPt=null;
+  const onMove=e=>{if(!trial)return;if(e.pointerType==='mouse'||e.buttons||e.pointerType==='touch'){if(lastPt){const k=e.pointerType==='touch'?1.1:.8;M.x+=(e.clientX-lastPt[0])*k;M.y+=(e.clientY-lastPt[1])*k}lastPt=[e.clientX,e.clientY]}};const onUp=()=>{lastPt=null};
+  const onKey=e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].includes(k)){M.keys[k]=e.type==='keydown';e.preventDefault()}};
   const runStep=()=>{const st=STEPS[si];if(!st)return;sayAll(st.say,()=>{if(st.end){finish();return}if(!st.dur){si++;runStep();return}startTrial(st)})};
-  const startTrial=st=>{moved=false;restore();if(!st.body)orbM.opacity=0;else orbM.opacity=.2;trial={st,t:0,lure:st.tempt?rs(2.6,4.2):-1,d0:drain};prog.hidden=false;prog.querySelector('i').style.width='0%';if(!hinted){hinted=true;say('No te muevas ni toques nada.',3200)}};
-  const fail=()=>{const st=trial.st;drain=trial.d0;paint();trial=null;prog.hidden=true;lureM.opacity=0;lureL.intensity=0;restore();orbM.opacity=0;blip(160,.4,.05,'sine');speak('Te aferraste. Volvamos a soltar.',()=>startTrial(st))};
+  const startTrial=st=>{if(!st.body)orbM.opacity=0;trial={st,t:0,d0:drain,lv:si};med.hidden=false;med.classList.remove('lost');if(!hinted){hinted=true;say(mob?'Mantén el punto en el centro: arrastra el dedo para corregirlo.':'Mantén el punto en el centro: mueve el mouse, usa las flechas o el joystick.',6500)}};
+  /* losing it: the trance breaks and you are back on the road under the rock, before the searchlight, and have to make your way here again */
+  const fail=()=>{trial=null;med.classList.add('lost');blip(160,.5,.06,'sine');setTimeout(()=>blip(110,.8,.06,'sine'),250);speak('Te dispersaste. Todavía no.',()=>{med.hidden=true;fade.classList.add('on');setTimeout(()=>{if(cur===P)go('cavern')},900)},0)};
   /* at the end the sphere rises out of where you were and floats away into the dark; only then does the place change */
-  const finish=()=>{prog.hidden=true;if(sayEl){const o=sayEl;setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),900)},1500)}const p0=orb.position.clone();const t0=performance.now();
+  const finish=()=>{med.hidden=true;if(sayEl){const o=sayEl;setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),900)},1500)}const p0=orb.position.clone();const t0=performance.now();
    const fr=()=>{if(cur!==P)return;const k=Math.min(1,(performance.now()-t0)/6500),e=k*k*(3-2*k);orb.position.set(p0.x+Math.sin(k*3)*.25*k,p0.y+e*5.5,p0.z-e*7);orbL.position.copy(orb.position);P.fo=orb.position;if(k<1)requestAnimationFrame(fr);else{STORY.sphere=true;tuneTo('salt',{final:true,sphere:true})}};fr()};
-  P.enter=()=>{bed('deep');piv.position.set(0,1.05,0);hero.position.set(0,0,0);resize();const f=V3(0,1.05,0);camT.copy(f);camTS.copy(f);fade.classList.remove('on');addEventListener('keydown',onIn,true);host.addEventListener('pointerdown',onIn,true);setTimeout(()=>{if(cur===P)runStep()},1800)};
-  P.exit=()=>{removeEventListener('keydown',onIn,true);host.removeEventListener('pointerdown',onIn,true);if(sayEl)sayEl.remove();prog.remove()};
+  P.enter=()=>{bed('deep');piv.position.set(0,1.05,0);hero.position.set(0,0,0);resize();const f=V3(0,1.05,0);camT.copy(f);camTS.copy(f);fade.classList.remove('on');addEventListener('keydown',onKey,true);addEventListener('keyup',onKey,true);host.addEventListener('pointermove',onMove,true);host.addEventListener('pointerup',onUp,true);host.addEventListener('pointercancel',onUp,true);setTimeout(()=>{if(cur===P)runStep()},1800)};
+  P.exit=()=>{removeEventListener('keydown',onKey,true);removeEventListener('keyup',onKey,true);host.removeEventListener('pointermove',onMove,true);host.removeEventListener('pointerup',onUp,true);host.removeEventListener('pointercancel',onUp,true);if(sayEl)sayEl.remove();med.remove()};
   P.focus=()=>P.fo?V3(lerp(0,P.fo.x,.5),lerp(1.05,P.fo.y,.55),lerp(0,P.fo.z,.5)):V3(0,1.05,0);
   P.update=(dt,t)=>{piv.position.y=1.05+Math.sin(t*.6)*.05;piv.rotation.y=0;lie(t);const cp=new T.Vector3();u.torso.getWorldPosition(cp);if(!P.fo){orb.position.copy(cp).add(V3(0,.18,0));orbL.position.copy(orb.position)}orbL.intensity=orbM.opacity*2.4+(orbM.opacity?Math.sin(t*3)*.4:0);
    bs.forEach((b,i)=>{const tk=(b.userData.talk||0)>0;if(tk)b.userData.talk-=dt;b.userData.lean=lerp(b.userData.lean||0,tk?1:0,.06);const [hx,hz2]=b.userData.home,r=1-b.userData.lean*.18;b.position.set(hx*r,Math.sin(t*1.1+i)*.03,hz2*r);b.lookAt(0,b.position.y+.6,0);b.rotation.x+=b.userData.lean*.22;b.userData.halo.intensity=1.4+b.userData.lean*2+Math.sin(t*2+i)*.25;b.userData.eyeM.color.setRGB(2+b.userData.lean*2,2+b.userData.lean*2,2.2+b.userData.lean*2)});
    P.stars.rotation.y+=dt*.01;dust.step(dt);motes.step(dt);
-   if(trial){if(moved){fail();return}const st=trial.st;trial.t+=dt;const k=Math.min(1,trial.t/st.dur);
+   gStep(dt,orb.position);if(spawned)orbM.opacity=Math.max(orbM.opacity,Math.min(1,.1+gathered/Math.max(1,spawned)*.95));
+   if(trial){const st=trial.st;trial.t+=dt;
+    /* the pull: a slow wandering force that grows step by step, and sudden tugs whenever they speak */const A=150+st.lv*55,tt=trial.t;M.vx+=A*(Math.sin(tt*.83+M.ph[0])+.7*Math.sin(tt*2.1+M.ph[1]))*dt;M.vy+=A*(Math.sin(tt*.71+M.ph[2])+.7*Math.sin(tt*1.9+M.ph[3]))*dt;
+    M.kick-=dt;if(M.kick<=0){M.kick=rs(1.6,3.4)-st.lv*.25;const a=rn()*Math.PI*2,f=rs(150,240)+st.lv*35;M.vx+=Math.cos(a)*f;M.vy+=Math.sin(a)*f;bs[(rn()*6)|0].userData.talk=.6;alienVoice(.5,.07)}
+    let kx=(M.keys.arrowright||M.keys.d?1:0)-(M.keys.arrowleft||M.keys.a?1:0),ky=(M.keys.arrowdown||M.keys.s?1:0)-(M.keys.arrowup||M.keys.w?1:0);try{const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g);if(gp){if(Math.abs(gp.axes[0])>.15)kx+=gp.axes[0];if(Math.abs(gp.axes[1])>.15)ky+=gp.axes[1]}}catch(e){}
+    M.x+=kx*210*dt;M.y+=ky*210*dt;M.vx*=Math.exp(-dt*1.4);M.vy*=Math.exp(-dt*1.4);M.x+=M.vx*dt;M.y+=M.vy*dt;const r=Math.hypot(M.x,M.y);if(r>128){M.x*=128/r;M.y*=128/r;M.vx*=.3;M.vy*=.3}
+    const inn=r<27;if(inn){M.conc=Math.min(1,M.conc+dt*.05);trial.k=(trial.k||0)+dt/st.dur}else M.conc-=dt*(r>110?.42:.08+.22*(r-27)/83);
+    mD.setAttribute('cx',M.x.toFixed(1));mD.setAttribute('cy',M.y.toFixed(1));mI.classList.toggle('on',inn);mC.style.strokeDasharray=`${Math.max(0,M.conc*100).toFixed(1)} 100`;mC.classList.toggle('low',M.conc<.35);const k=Math.min(1,trial.k||0);mP.style.strokeDasharray=`${(k*100).toFixed(1)} 100`;
+    if(M.conc<=0){fail();return}
     /* what you were leaves as warm motes rising off the body, and the colour goes with them */
-    if(!st.body){drainT+=dt;if(drainT>.07){drainT=0;const m=HM[(rn()*HM.length)|0].m;if(m.visible){const wp=new T.Vector3();m.getWorldPosition(wp);motes.add({p:wp,v:V3(rs(-.12,.12),rs(.35,.8),rs(-.12,.12)),s0:rs(.03,.07),grow:1.2,L:rs(2,3.4),drag:.2,a:.55,c:[1,.85,.6]})}}drain=lerp(trial.d0,st.drain,k);paint()}
-    if(trial.lure>0&&trial.t>trial.lure){const lt=trial.t-trial.lure;lureM.opacity=Math.min(.95,lt*.8)*(lt<4.5?1:Math.max(0,1-(lt-4.5)));lure.position.set(cp.x+Math.sin(lt*1.3)*.4,cp.y+.3+lt*.22,cp.z+.4+lt*.35);lureL.position.copy(lure.position);lureL.intensity=lureM.opacity*1.8;if(lt>.1&&lt<.2&&!trial.lb){trial.lb=1;blip(660,.5,.03,'sine');setTimeout(()=>blip(880,.6,.025,'sine'),300);setTimeout(()=>blip(740,.8,.02,'sine'),650)}}
-    if(st.body){const n=Math.floor(k*PARTS.length*1.02);for(let i=0;i<Math.min(n,PARTS.length);i++)if(PARTS[i].some(m=>m.visible))vanish(PARTS[i]);orbM.opacity=Math.min(1,.2+k*.95)}
-    prog.querySelector('i').style.width=(k*100)+'%';
-    if(k>=1){trial=null;prog.hidden=true;lureM.opacity=0;lureL.intensity=0;blip(660,.2,.04,'sine');if(st.body){vanish(PARTS[5]);orbM.opacity=1}si++;setTimeout(()=>{if(cur===P)runStep()},700)}}};
+    if(!st.body){if(inn){drainT+=dt;if(drainT>.07){drainT=0;const m=HM[(rn()*HM.length)|0].m;if(m.visible){const wp=new T.Vector3();m.getWorldPosition(wp);motes.add({p:wp,v:V3(rs(-.12,.12),rs(.35,.8),rs(-.12,.12)),s0:rs(.03,.07),grow:1.2,L:rs(2,3.4),drag:.2,a:.55,c:[1,.85,.6]})}}}drain=lerp(trial.d0,st.drain,k);paint()}
+    if(st.body){const n=Math.floor(k*PARTS.length*1.02);for(let i=0;i<Math.min(n,PARTS.length);i++)if(PARTS[i].some(m=>m.visible))vanish(PARTS[i])}
+    if(k>=1){trial=null;blip(660,.2,.04,'sine');if(st.body){vanish(PARTS[5]);med.hidden=true}si++;M.vx*=.2;M.vy*=.2;setTimeout(()=>{if(cur===P){if(STEPS[si]&&STEPS[si].end){const w=()=>{if(cur!==P)return;if(GP.length>12){setTimeout(w,200);return}orbM.opacity=1;runStep()};w()}else runStep()}},700)}}};
   return P};
 
  /* ================= XI. the demiurge: two questions ================= */
@@ -5377,9 +5414,17 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   const c2=(c+1+Math.floor(Math.random()*(DC.length-1)))%DC.length;const two=Math.random()<.4;
   return `${DA[a]} ${DB[b]}<br><br>La realidad era una simulación, y en ella te encontraste con múltiples proyecciones de ti mismo, en distintos tiempos, edades y formas. ${DC[c]}${two?' '+DC[c2]:''}<br><br><b>${DD[d]}</b>`}
  const Q2T='Ahora la proyección se apaga y vuelves. Pero <b>esta historia quedará guardada en este pergamino que te entrego, para que nunca la olvides.</b>';
- const demiEl=document.createElement('div');demiEl.className='w2-demi';demiEl.hidden=true;demiEl.innerHTML='<div class="dm-t"></div><div class="dm-q"></div>';host.appendChild(demiEl);
+ const demiEl=document.createElement('div');demiEl.className='w2-demi';demiEl.hidden=true;demiEl.innerHTML='<img class="dm-g" alt=""><div class="dm-t"></div><div class="dm-q"></div>';host.appendChild(demiEl);
  let demiOpen=false,q1Done=false;
- function demiType(html,cb){if(VOICE==='devil')devilVoice(html);const te=demiEl.querySelector('.dm-t');te.innerHTML=html;te.classList.remove('in');void te.offsetWidth;te.classList.add('in');if(cb)setTimeout(cb,1200)}
+ /* their tongues, drawn on the spot: the greys' are soft hooks and loops in cold light, the devil's are angular marks in ember red */
+ function glyphImg(n,kind){const W=30,H=44,c=document.createElement('canvas');c.width=n*W+20;c.height=H+8;const g=c.getContext('2d');const dv=kind==='devil';g.strokeStyle=dv?'#6a1209':'#eef2ff';g.fillStyle=g.strokeStyle;g.lineCap=dv?'square':'round';g.lineJoin='miter';g.lineWidth=dv?2.8:2.4;
+  for(let i=0;i<n;i++){const x0=10+i*W,y0=4;if(rn()<.16)continue;g.beginPath();const k=2+((rn()*3)|0);for(let j=0;j<k;j++){const r=rn();if(dv){if(r<.5){g.moveTo(x0+rs(4,W-8),y0+rs(2,H-4));g.lineTo(x0+rs(4,W-8),y0+rs(2,H-4))}else{const cx=x0+W/2,cy=y0+rs(10,H-10);g.moveTo(cx-rs(4,9),cy+rs(4,9));g.lineTo(cx,cy-rs(6,12));g.lineTo(cx+rs(4,9),cy+rs(4,9))}}
+   else if(r<.35){g.moveTo(x0+rs(4,W-8),y0+rs(4,H-6));g.lineTo(x0+rs(4,W-8),y0+rs(4,H-6))}else if(r<.7){g.moveTo(x0+W/2+8,y0+H/2);g.arc(x0+W/2,y0+H/2,rs(5,12),rs(0,3),rs(3,6.3))}else{g.moveTo(x0+rs(5,W-9),y0+4);g.quadraticCurveTo(x0+rs(0,W),y0+H/2,x0+rs(5,W-9),y0+H-4)}}g.stroke();if(rn()<.4){g.beginPath();g.arc(x0+rs(6,W-8),y0+rs(6,H-6),2.4,0,7);g.fill()}}return c.toDataURL()}
+ const plain=h=>String(h).replace(/<[^>]+>/g,'');
+ /* a line from the devil that hangs in the air on its own, no box: his marks first, then the gist, while his voice rumbles */
+ let mysEl=null;function mystic(html,ms){if(mysEl){const o=mysEl;o.classList.add('out');setTimeout(()=>o.remove(),900)}const n=Math.min(22,8+Math.round(plain(html).length/6));const dur=Math.max(2,n*.15);const el=document.createElement('div');el.className='w2-alien dvl';el.style.setProperty('--d',dur+'s');el.innerHTML=`<img alt="" src="${glyphImg(n,'devil')}"><p>${html}</p>`;host.appendChild(el);mysEl=el;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));devilVoice(html);
+  const k=el;setTimeout(()=>{if(mysEl===k){k.classList.add('out');setTimeout(()=>k.remove(),900);mysEl=null}},ms||readMs(plain(html))+2500);return {kill(){if(k.parentNode){k.classList.add('out');setTimeout(()=>k.remove(),900)}if(mysEl===k)mysEl=null}}}
+ function demiType(html,cb){const dv=VOICE==='devil';demiEl.classList.toggle('dvl',dv);if(dv){devilVoice(html);const gl=demiEl.querySelector('.dm-g');const n=Math.min(22,8+Math.round(plain(html).length/6));gl.style.setProperty('--d',Math.max(2,n*.15)+'s');gl.classList.remove('on');gl.src=glyphImg(n,'devil');void gl.offsetWidth;requestAnimationFrame(()=>gl.classList.add('on'))}const te=demiEl.querySelector('.dm-t');te.innerHTML=html;te.classList.remove('in');void te.offsetWidth;te.classList.add('in');if(cb)setTimeout(cb,1200)}
  function demiBtns(){const q=demiEl.querySelector('.dm-q');q.innerHTML='';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();blip(220,.3,.05,'sine');f()});q.appendChild(b)};
   if(!q1Done)add('¿Por qué estoy solo?',()=>{q1Done=true;try{localStorage.setItem('w2_q1','1')}catch(e){}q.innerHTML='';demiType(demiAnswer(),()=>demiBtns())});
   add('¿Qué pasa ahora?',()=>{q.innerHTML='';demiType(Q2T,()=>{setTimeout(()=>demiEnd(),3800)})})}
