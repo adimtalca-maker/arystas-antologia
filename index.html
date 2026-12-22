@@ -108,6 +108,15 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #2338c9;outline-
 .w2-cap{transition:opacity .9s,transform .9s!important}
 .w2.w2-sat>canvas:first-of-type{filter:saturate(1.2) contrast(1.04)}
 .w2-blind{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 3s;background:radial-gradient(circle at 50% 48%,rgba(0,0,0,.2) 0,rgba(0,0,0,.92) 9%,#000 30%)}.w2-blind.on{opacity:1}
+.w2-scan{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;display:grid;justify-items:center;gap:14px;padding:22px 30px;border-radius:14px;background:rgba(6,12,16,.82);border:1px solid rgba(88,200,255,.35);color:#cfeeff;font:600 13px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;animation:w2fi .3s ease-out;pointer-events:none}
+.w2-scan.out{opacity:0;transition:opacity .5s}.w2-scan p{margin:0}.w2-scan p b{color:#ff5a48;font-size:16px}
+.w2-scan .sc-eye{position:relative;width:120px;height:64px;border-radius:50%/50%;border:2px solid #58c8ff;overflow:hidden;background:radial-gradient(circle at 50% 50%,#0b1116 0 14px,#3a6a80 15px 22px,#10202a 23px)}
+.w2-scan .sc-eye i{position:absolute;left:0;right:0;height:2px;background:#8fe2ff;box-shadow:0 0 10px #58c8ff;animation:w2scl 1.1s ease-in-out infinite alternate}
+.w2-scan.no{border-color:rgba(255,80,60,.5)}.w2-scan.no .sc-eye{border-color:#ff4a36}.w2-scan.no .sc-eye i{background:#ff6a50;box-shadow:0 0 10px #ff4a36;animation:none;top:50%}
+@keyframes w2scl{from{top:4%}to{top:94%}}@keyframes w2fi{from{opacity:0;transform:translate(-50%,-46%)}}
+.w2-alien{position:absolute;left:50%;top:19%;transform:translateX(-50%);z-index:5;display:grid;justify-items:center;gap:10px;pointer-events:none;text-align:center;width:min(86vw,720px)}
+.w2-alien img{max-width:100%;height:clamp(30px,5vw,46px);filter:drop-shadow(0 0 10px rgba(170,200,255,.8));clip-path:inset(0 100% 0 0);transition:clip-path var(--d,2.4s) linear,opacity .8s}
+.w2-alien.on img{clip-path:inset(0 0 0 0)}.w2-alien p{margin:0;color:rgba(236,232,246,.86);font:italic 400 clamp(13px,1.7vw,17px)/1.45 Georgia,serif;opacity:0;transition:opacity 1.2s .5s}.w2-alien.on p{opacity:1}.w2-alien.out img,.w2-alien.out p{opacity:0;transition:opacity .9s}
 .w2-shout{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-50%) scale(.6);color:#f3eef8;font:800 clamp(13px,1.9vw,21px)/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;width:max-content;max-width:30vw;text-align:center;transition:opacity .6s;text-shadow:0 0 14px rgba(190,210,255,.75),0 2px 6px rgba(0,0,0,.8);opacity:0;animation:w2sh 3.4s ease-out forwards}
 .w2-shout.go{animation:w2shgo 2.2s ease-in forwards}
 @keyframes w2sh{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:.9}100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}}
@@ -390,6 +399,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #2338c9;outline-
 @keyframes pop{from{transform:translateY(60px) scale(.9);opacity:0}}
 </style>
 <canvas id="dust" aria-hidden="true"></canvas>
+<button class="pfab" id="pfab" aria-label="Abrir reproductor" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pfabi" d="M7 4.5v15L19.5 12z"/></svg><i></i></button>
 <div class="pbar" id="pbar" role="region" aria-label="Reproductor">
  <span class="pb-sl"><span class="pb-cv" id="pbc"></span></span>
  <div class="pb-vfd"><div class="pb-t" id="pbt">ARYSTAS</div><div class="pb-s" id="pbs">ELIGE UN DISCO</div>
@@ -732,6 +742,11 @@ html body .wl.bk{background:linear-gradient(#e8651f,#d4561a)!important}html body
 .w0-x{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#e9e2d4;font-size:18px;cursor:pointer}
 .w0-hud{position:absolute;top:max(22px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;letter-spacing:.24em;text-transform:uppercase;font-size:10px;opacity:.7}.w0-hud b{display:block;font-weight:600;letter-spacing:.3em;margin-bottom:4px}
 .w0-hint{position:absolute;left:50%;bottom:calc(var(--pbh,64px) + 40px);transform:translate(-50%,8px);opacity:0;transition:.5s;pointer-events:none;font-size:13px;letter-spacing:.04em;background:rgba(0,0,0,.45);padding:8px 16px;border-radius:999px;white-space:nowrap}.w0-hint.on{opacity:1;transform:translate(-50%,0)}
+/* inside the comic, photos and other non-musical objects the player becomes a floating play button; tapping it opens the player over the object */
+.pfab{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:96;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(20,20,22,.82);color:#f3efe6;box-shadow:0 10px 26px -8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s}
+.pfab[hidden]{display:none}.pfab:hover{transform:scale(1.06)}.pfab svg{width:22px;height:22px;fill:currentColor}.pfab i{position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(243,239,230,.35);opacity:0}.pfab.on i{animation:pfabp 2s ease-out infinite}
+@keyframes pfabp{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+body.ovl .pbar{opacity:0;pointer-events:none}body.ovl.ovl-pb .pbar{opacity:1;pointer-events:auto;z-index:97}body.ovl.ovl-pb .px,body.ovl.ovl-pb .pq{z-index:98}body.ovl.ovl-pb .pfab{bottom:calc(max(18px,env(safe-area-inset-bottom)) + clamp(76px,10vh,92px))}
 .inworld .pbar,.inworld .px,.inworld .pq{opacity:0!important;pointer-events:none!important;transform:translate(-50%,40px)!important;transition:opacity .4s,transform .4s}.inworld .w0-hint{bottom:max(28px,env(safe-area-inset-bottom))}
 .w0-safe{position:absolute;inset:0;pointer-events:none;z-index:3}.w0-safe[hidden]{display:none}
 .w0-safe .sf-x{pointer-events:auto;position:absolute;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,240,210,.35);background:rgba(10,10,10,.45);color:#f0e6d0;font-size:22px;cursor:pointer}
@@ -1071,7 +1086,7 @@ html,body,*{-webkit-tap-highlight-color:transparent}.w0,.w0 *{-webkit-user-selec
 img{-webkit-user-drag:none;user-drag:none}.scene,.focus{-webkit-user-select:none;user-select:none}
 </style>
 <div id="comic" class="comic" hidden><canvas></canvas><div class="ch"></div><button class="cx">Cerrar</button><div class="czm"><button data-z="-1" aria-label="Alejar">−</button><button data-z="0">Ajustar</button><button data-z="1" aria-label="Acercar">+</button><button data-z="f" aria-label="Pantalla completa">⛶</button></div></div><div id="matov" class="matov" hidden><div><b></b><p></p><button onclick="this.closest('.matov').hidden=true">Cerrar</button></div></div>
-<script id="media">window.ANDROID_LOOP="audio/android_loop.mp3";window.ANDROID_DRUMS="audio/android_drums.mp3";window.ANDROID_FINAL="audio/android_final.mp3";window.SFXD={"sfx_explosion": "audio/sfx_explosion.mp3", "sfx_collapse": "audio/sfx_collapse.mp3"};window.W0SFX={"door": "audio/w0_door.mp3", "proj": "audio/w0_proj.mp3", "cans": "audio/w0_cans.mp3", "tick": "audio/w0s_tick.mp3", "notch": "audio/w0s_notch.mp3", "safe": "audio/w0s_safe.mp3", "keys": "audio/w0s_keys.mp3"};window.W0_LOOP="audio/w0_loop.mp3";window.W2_AGUA="audio/w2_agua.mp3";window.W2_CONF="audio/w2_conf.mp3"</script>
+<script id="media">window.ANDROID_LOOP="audio/android_loop.mp3";window.ANDROID_DRUMS="audio/android_drums.mp3";window.ANDROID_FINAL="audio/android_final.mp3";window.SFXD={"sfx_explosion": "audio/sfx_explosion.mp3", "sfx_collapse": "audio/sfx_collapse.mp3"};window.W0SFX={"door": "audio/w0_door.mp3", "proj": "audio/w0_proj.mp3", "cans": "audio/w0_cans.mp3", "tick": "audio/w0s_tick.mp3", "notch": "audio/w0s_notch.mp3", "safe": "audio/w0s_safe.mp3", "keys": "audio/w0s_keys.mp3"};window.W0_LOOP="audio/w0_loop.mp3";window.W2_AGUA="audio/w2_agua.mp3";window.W2_CONF="audio/w2_conf.mp3";window.W2_CONF="audio/w2_conf.mp3"</script>
 <script id="app">
 if(/dbg/.test(location.hash)){const d=document.createElement('pre');d.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;max-width:100vw;white-space:pre-wrap;background:#300;color:#fff;font:11px monospace;margin:0;padding:6px;pointer-events:none';const seen_={};addEventListener('error',e=>{const k=e.message+e.colno;if(seen_[k])return;seen_[k]=1;d.textContent+=e.message+' @'+e.lineno+':'+e.colno+'\n'+(e.error&&e.error.stack?e.error.stack.split('\n').slice(1,9).join('\n')+'\n':'');if(!d.isConnected)document.body.appendChild(d)});addEventListener('unhandledrejection',e=>{d.textContent+='rej '+e.reason+'\n';if(!d.isConnected)document.body.appendChild(d)})}
 
@@ -3850,6 +3865,17 @@ function W2open(ctx){
  /* reality going bad: a bit-crushed, stuttering version of everything */
  function rot(d=4){const a=ac();if(!a)return;const t=a.currentTime;const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),q=b.getChannelData(0);let hold=0,v=0,ph=0,f=80;for(let i=0;i<n;i++){if(i%(400+(Math.random()*1800|0))===0){f=40+Math.random()*900}ph+=f/a.sampleRate;const raw=(Math.sin(ph*6.283)>0?1:-1)*.5+(Math.random()*2-1)*.5;if(hold--<=0){v=Math.round(raw*4)/4;hold=4+(Math.random()*40|0)}q[i]=v*(1-i/n*.2)}
   const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.setValueAtTime(.18,t);g.gain.linearRampToValueAtTime(.3,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(MS);s.start(t)}
+ /* voices. The devil: a deep, slow voice, a growl of low formants in syllables, no words. The greys: guttural clicks, like a wooden rattle turned very slowly */
+ let VOICE=null;
+ function devilVoice(txt){const a=ac();if(!a)return;const n=Math.min(5,.9+String(txt).replace(/<[^>]+>/g,'').length*.045),t=a.currentTime+.05;const out=a.createGain();out.gain.value=0;out.connect(MS);const r2=a.createGain();r2.gain.value=.35;out.connect(r2);r2.connect(a.rev);
+  const src=[];for(const [f,ty,v] of[[52,'sawtooth',.5],[52.6,'sawtooth',.4],[26,'sine',.6]]){const o=a.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);const og=a.createGain();og.gain.value=v;o.connect(og);src.push([o,og])}
+  const f1=a.createBiquadFilter();f1.type='bandpass';f1.Q.value=4;const f2=a.createBiquadFilter();f2.type='bandpass';f2.Q.value=6;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;src.forEach(([o,og])=>{og.connect(f1);og.connect(f2)});f1.connect(lp);f2.connect(lp);lp.connect(out);
+  const V=[[300,700],[420,950],[250,600],[520,1100],[350,800]];let k=t;while(k<t+n){const d=rs(.16,.34),v=V[(rn()*V.length)|0];f1.frequency.linearRampToValueAtTime(v[0],k+d*.4);f2.frequency.linearRampToValueAtTime(v[1],k+d*.4);out.gain.linearRampToValueAtTime(rs(.22,.32),k+d*.3);out.gain.linearRampToValueAtTime(rs(.05,.1),k+d);src[0][0].frequency.linearRampToValueAtTime(rs(46,58),k+d);k+=d}
+  out.gain.linearRampToValueAtTime(0,t+n+.25);src.forEach(([o])=>{o.start(t);o.stop(t+n+.4)})}
+ function alienVoice(dur=2.6,vol=.16){const a=ac();if(!a)return;const t0=a.currentTime+.03;const nb=noiseBuf(.05);const out=a.createGain();out.gain.value=vol;out.connect(MS);const r2=a.createGain();r2.gain.value=.5;out.connect(r2);r2.connect(a.rev);
+  let k=t0,i=0;while(k<t0+dur){/* each tooth of the rattle: a dry knock with a throaty resonance, the teeth slowing and speeding like a crank turned by hand */const s=a.createBufferSource();s.buffer=nb;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=rs(5,9);bp.frequency.value=rs(380,760)*(1+.25*Math.sin(i*.4));const g=a.createGain();g.gain.setValueAtTime(0,k);g.gain.linearRampToValueAtTime(rs(.6,1),k+.004);g.gain.exponentialRampToValueAtTime(.001,k+rs(.03,.06));s.connect(bp);bp.connect(g);g.connect(out);s.start(k,rn()*.02,.06);
+   if(i%3===0){const o=a.createOscillator();o.type='triangle';o.frequency.setValueAtTime(rs(85,120),k);o.frequency.exponentialRampToValueAtTime(55,k+.09);const og=a.createGain();og.gain.setValueAtTime(.28,k);og.gain.exponentialRampToValueAtTime(.001,k+.1);o.connect(og);og.connect(out);o.start(k);o.stop(k+.12)}
+   k+=.075+.05*(1+Math.sin(i*.23))+rs(0,.02);i++}}
  /* a whoosh for the teleport */
  function swoosh(d=1.6,up=true){const a=ac();if(!a)return;const t=a.currentTime,nb=a.createBufferSource();nb.buffer=noiseBuf(d+.2);const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=3;bp.frequency.setValueAtTime(up?300:3000,t);bp.frequency.exponentialRampToValueAtTime(up?4200:200,t+d);const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+d*.5);g.gain.linearRampToValueAtTime(0,t+d);nb.connect(bp);bp.connect(g);g.connect(MS);const r2=a.createGain();r2.gain.value=.5;g.connect(r2);r2.connect(a.rev);nb.start(t)}
  /* ambient beds, one per place, crossfaded */
@@ -3857,9 +3883,16 @@ function W2open(ctx){
  const MUS={buf:{},cur:null,name:null};const MUSMAP={red:'conf',salt:'conf',trance:'conf',street:'agua',sewer:'agua',metro:'agua',offices:'agua',tunnel:'agua',cavern:'agua'};
  function musLoad(n){if(MUS.buf[n])return MUS.buf[n];const url=n==='agua'?window.W2_AGUA:window.W2_CONF;if(!url)return Promise.resolve(null);const a=ac();if(!a)return Promise.resolve(null);
   MUS.buf[n]=fetch(url).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).catch(()=>null);return MUS.buf[n]}
- function musFor(k){const n=MUSMAP[k]||null;if(n===MUS.name)return;MUS.name=n;const a=ac();if(!a)return;const old=MUS.cur;if(old){const t=a.currentTime;old.g.gain.cancelScheduledValues(t);old.g.gain.setValueAtTime(old.g.gain.value,t);old.g.gain.linearRampToValueAtTime(0,t+1.8);setTimeout(()=>{try{old.s.stop()}catch(e){}},2000);MUS.cur=null}
-  if(!n)return;musLoad(n).then(buf=>{if(!buf||MUS.name!==n||!alive)return;const s=a.createBufferSource();s.buffer=buf;s.loop=true;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.62,t+2.2);s.connect(g);g.connect(MS);s.start();MUS.cur={s,g}})}
- function musStop(){MUS.name=null;if(MUS.cur){try{MUS.cur.s.stop()}catch(e){}MUS.cur=null}}
+ /* the loop never goes silent: the quiet head and tail of the file are trimmed, and each pass overlaps the next by a couple of seconds with a crossfade */
+ function musTrim(b){if(b._tr)return b._tr;const d=b.getChannelData(0),sr=b.sampleRate,th=.012;let i0=0,i1=d.length-1;while(i0<d.length&&Math.abs(d[i0])<th)i0++;while(i1>i0&&Math.abs(d[i1])<th)i1--;b._tr=[Math.max(0,i0/sr-.02),Math.min(b.duration,i1/sr+.02)];return b._tr}
+ const MUSV=.34,MUSX=2.4;
+ function musChain(buf,g){const a=ac();const [a0,a1]=musTrim(buf);const seg=a1-a0;const C={g,srcs:[],next:a.currentTime+.05,iv:0,stop(){clearInterval(C.iv);C.srcs.forEach(s=>{try{s.stop()}catch(e){}});C.srcs=[]}};
+  const sched=()=>{while(C.next<a.currentTime+4){const t=C.next,s=a.createBufferSource();s.buffer=buf;const sg=a.createGain();const first=!C.srcs.length;sg.gain.setValueAtTime(first?1:0,t);if(!first)sg.gain.linearRampToValueAtTime(1,t+MUSX);sg.gain.setValueAtTime(1,t+seg-MUSX);sg.gain.linearRampToValueAtTime(0,t+seg);s.connect(sg);sg.connect(g);s.start(t,a0,seg);C.srcs.push(s);if(C.srcs.length>4)C.srcs.shift();C.next=t+seg-MUSX}};
+  sched();C.iv=setInterval(sched,700);return C}
+ function musFor(k){const n=MUSMAP[k]||null;if(n===MUS.name)return;MUS.name=n;const a=ac();if(!a)return;const old=MUS.cur;if(old){const t=a.currentTime;old.g.gain.cancelScheduledValues(t);old.g.gain.setValueAtTime(old.g.gain.value,t);old.g.gain.linearRampToValueAtTime(0,t+1.8);setTimeout(()=>old.stop(),2000);MUS.cur=null}
+  if(!n)return;musLoad(n).then(buf=>{if(!buf||MUS.name!==n||!alive)return;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(MUSV,t+2.2);g.connect(MS);const C=musChain(buf,g);MUS.cur=C})}
+ /* closing the game hands the music over (to the comic) instead of cutting it, when asked */
+ function musStop(keep){MUS.name=null;const C=MUS.cur;MUS.cur=null;if(!C)return;if(keep){window.__w2mus={stop(fade=2){const a=ac(),t=a.currentTime;C.g.gain.cancelScheduledValues(t);C.g.gain.setValueAtTime(C.g.gain.value,t);C.g.gain.linearRampToValueAtTime(0,t+fade);setTimeout(()=>C.stop(),fade*1000+100);window.__w2mus=null}};return}C.stop()}
  function bed(kind){const a=ac();if(!a)return;bedOff(2.5);const t=a.currentTime,g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+3);g.connect(MS);const nodes=[];
   const osc=(f,ty,v,dt=0)=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f;o.detune.value=dt;og.gain.value=v;o.connect(og);og.connect(g);o.start();nodes.push(o);return o};
   const nz=(fq,q,v,ty='lowpass')=>{const s=a.createBufferSource();s.buffer=noiseBuf(4);s.loop=true;const f=a.createBiquadFilter();f.type=ty;f.frequency.value=fq;f.Q.value=q;const og=a.createGain();og.gain.value=v;s.connect(f);f.connect(og);og.connect(g);s.start();nodes.push(s);return og};
@@ -4626,7 +4659,7 @@ function W2open(ctx){
   hero=person();hero.position.set(-11,0,13);hero.rotation.y=Math.PI*.8;
   P.solve=(ox,oz,nx,nz)=>{let x=nx,z=nz;const d=Math.hypot(x,z);if(d>34){x*=34/d;z*=34/d}const t=Math.hypot(x-.3,z-.2);if(t<1.6){x=.3+(x-.3)/t*1.6;z=.2+(z-.2)/t*1.6}const dd=Math.hypot(x-dv.position.x,z-dv.position.z);if(dvState>0&&dd<1.3){x=dv.position.x+(x-dv.position.x)/dd*1.3;z=dv.position.z+(z-dv.position.z)/dd*1.3}return [x,z]};
   P.ground=(x,z)=>{const r=Math.hypot(x,z);return .5*Math.exp(-Math.pow((r-11.1)/.9,2))};
-  P.enter=(o)=>{bed('salt');P.final=!!(o&&o.final);
+  P.enter=(o)=>{VOICE='devil';bed('salt');P.final=!!(o&&o.final);
    /* after the trance only the red sphere comes back: it drifts across the salt into the devil's raised hand, and he speaks */
    if(P.final&&o&&o.sphere){P.walk=false;hero.visible=false;hero.position.set(-2.4,0,3.4);dv.visible=true;dv.position.y=0;dvState=2;foo.forEach(f=>{f.visible=true});P.told=true;
     const sm2=keep(new T.MeshBasicMaterial({color:new T.Color(1.6,.12,.08)}));const sp=mesh(new T.SphereGeometry(.16,24,16),sm2);sp.castShadow=false;world.add(sp);const sl=new T.PointLight(0xff3020,2.2,5,2);sp.add(sl);const p0=new T.Vector3(-3,1.2,7);sp.position.copy(p0);
@@ -4642,7 +4675,7 @@ function W2open(ctx){
    const bg=S.background;S.background=null;gnd.visible=false;sc.visible=false;world.scale.y=-1;world.updateMatrixWorld(true);R.clippingPlanes=clipDn;R.setRenderTarget(rRT);R.setClearColor(0,0);R.clear();R.render(S,cam);
    world.scale.y=1;world.updateMatrixWorld(true);gnd.visible=true;sc.visible=true;R.clippingPlanes=[];R.setRenderTarget(prt);
    R.autoClear=false;R.clear();const a=W/H;bdc.left=-a;bdc.right=a;bdc.updateProjectionMatrix();R.render(BD,bdc);R.clearDepth();R.clippingPlanes=clipUp;R.render(S,cam);R.clippingPlanes=[];S.background=bg;R.autoClear=true};
-  P.exit=()=>{rRT.dispose()};
+  P.exit=()=>{VOICE=null;rRT.dispose()};
   const fv=new T.Vector3();P.focus=()=>dvState>0&&Math.hypot(hero.position.x-dv.position.x,hero.position.z-dv.position.z)<6?fv.copy(hero.position).add(dv.position).multiplyScalar(.5).setY(1.1):fv.copy(hero.position).lerp(new T.Vector3(0,0,0),.55).setY(4.6);
   let spawn=0;
   P.update=(dt,t)=>{clock+=dt;gm.uniforms.uT.value=clock;tm.uniforms.uT.value=clock;sl.target.position.copy(hero.position);sl.position.copy(hero.position).addScaledVector(sl.userData.dir,30);
@@ -4729,11 +4762,11 @@ function W2open(ctx){
   const ic=new T.Sprite(keep(new T.SpriteMaterial({map:gIcons().q,transparent:true,depthTest:false,opacity:0})));ic.scale.set(.46,.46,1);ic.renderOrder=20;S.add(ic);
   const G={p,cone,spot,ic,sus:0,mode:'calm',last:null,lostT:0,srch:0,state:o.state||'patrol',route:o.route||null,ri:0,wait:0,ph:0,sp:0,face:o.face||0,range:o.range||7,fov:o.fov||.55,seeT:0,lightOn:!!o.lightOn,home:(o.at||V3(0,0,0)).clone(),target:null,
    /* walks a route found around obstacles, re-planned now and then; never presses against a wall */
-   goPath(tx,tz,speed,dt){G.pt=(G.pt||0)-dt;const p0=p.position;if(!G.path||G.pt<=0||!G.ptg||Math.hypot(G.ptg[0]-tx,G.ptg[1]-tz)>1.2){G.path=findPath(p0.x,p0.z,tx,tz);G.ptg=[tx,tz];G.pt=.8}
+   goPath(tx,tz,speed,dt){G.pt=(G.pt||0)-dt;const p0=p.position;if(!G.path||G.pt<=0||!G.ptg||Math.hypot(G.ptg[0]-tx,G.ptg[1]-tz)>1.2){G.path=findPath(p0.x,p0.z,tx,tz);G.ptg=[tx,tz];G.pt=.8;/* a fresh path starts at the cell he is standing in: skip the points at his feet or behind him so he never steps back */while(G.path&&G.path.length>1){const a=G.path[0],b=G.path[1];const d0=Math.hypot(a[0]-p0.x,a[1]-p0.z);const back=(a[0]-p0.x)*(b[0]-a[0])+(a[1]-p0.z)*(b[1]-a[1])<0;if(d0<.9||back)G.path.shift();else break}}
     const w=G.path[0];if(!w)return true;const bx=p0.x,bz=p0.z;if(G.moveTo(w[0],w[1],speed,dt)){G.path.shift();if(!G.path.length)return true}
     /* stuck? pick another way next frame */if(Math.hypot(p0.x-bx,p0.z-bz)<speed*dt*.2){G.stk=(G.stk||0)+dt;if(G.stk>.6){G.stk=0;G.path=null;return true}}else G.stk=0;return false},
    moveTo(tx,tz,speed,dt){const p0=p.position;const dx=tx-p0.x,dz=tz-p0.z,L=Math.hypot(dx,dz);if(L<.08){G.sp=lerp(G.sp,0,1-Math.exp(-dt*8));return true}const s2=Math.min(L,speed*dt);let nx=p0.x+dx/L*s2,nz=p0.z+dz/L*s2;if(cur.solveG){const q=cur.solveG(p0.x,p0.z,nx,nz);nx=q[0];nz=q[1]}p0.x=nx;p0.z=nz;G.face=Math.atan2(dx,dz);G.sp=lerp(G.sp,speed,1-Math.exp(-dt*8));return false},
-   sees(){if(!hero)return false;const hp=hero.position,gp=p.position;const dx=hp.x-gp.x,dz=hp.z-gp.z,d=Math.hypot(dx,dz);if(d>G.range)return false;let a=Math.atan2(dx,dz)-G.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>G.fov&&d>1.1)return false;return los(gp,hp,cur.occ||[])},
+   sees(){if(!hero)return false;const hp=hero.position,gp=p.position;const dx=hp.x-gp.x,dz=hp.z-gp.z,d=Math.hypot(dx,dz);if(d>G.range)return false;let a=Math.atan2(dx,dz)-G.face;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>G.fov&&d>1.1)return false;if(cur.hidden&&cur.hidden(hp)&&d>1.15)return false;return los(gp,hp,cur.occ||[])},
    /* how a guard reacts, the same everywhere: something catches his eye (?) and he stops and turns to look; if he keeps seeing you, he is sure (!) and runs after you;
       lose him from sight and he goes to where he last saw you and looks around (?) before giving up and going back to what he was doing. He only gets you if he reaches you. */
    brain(dt,t,O){const seen=G.sees();const hp=hero.position,gp=p.position;const d=Math.hypot(hp.x-gp.x,hp.z-gp.z);if(seen)G.last=hp.clone();const rate=(1.3+2.8*(1-Math.min(1,d/G.range)))*(heroSp>3.8?1.6:1);
@@ -5015,7 +5048,10 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   for(let i=0;i<4;i++){const cb=box(.05,2,.05,mat(0x1c1d1e,.6),-.3+i*.18,.9,-.02);ebox.add(cb)}
   /* the far door and its two armed guards */
   const DX=21.6,DZ=-12.5;const door=box(.12,2.6,1.6,ink({col:0x3a3e41,rough:.4,metal:.6}),DX,0,DZ);S.add(door);const dl=box(.06,.1,1.4,keep(new T.MeshBasicMaterial({color:0xb02a22})),DX-.08,2.8,DZ);S.add(dl);const dMk=marker(DX-.8,DZ,.6);
-  const gA=guard({at:V3(19.8,0,-11.2),face:-Math.PI/2,range:7.5,fov:.55,armed:true,light:true,state:'post',coneA:.05}),gB=guard({at:V3(19.8,0,-13.8),face:-Math.PI/2,range:7,fov:.55,armed:true,light:true,state:'post',coneA:.05});const G2=[gA,gB];
+  /* the door has a cornea reader beside it: a small panel with a ring of light */
+  const scan=new T.Group();scan.position.set(DX-.14,1.45,DZ+1.15);S.add(scan);scan.add(box(.06,.36,.24,ink({col:0x2a2d30,rough:.4,metal:.5}),0,-.18,0));const scRingM=keep(new T.MeshBasicMaterial({color:0x58c8ff}));const scRing=mesh(new T.TorusGeometry(.06,.012,8,24),scRingM);scRing.rotation.y=-Math.PI/2;scRing.position.set(-.035,.04,0);scan.add(scRing);const scL=new T.PointLight(0x58c8ff,.5,2.2,2);scL.position.set(-.3,.05,0);scan.add(scL);
+  /* the only guard in the room: office security, standing in the aisle. He takes no notice of one more employee, until the alarm */
+  const GPOST=V3(-8,0,-1.1);const gA=guard({at:GPOST.clone(),face:Math.PI/2,range:7.5,fov:.55,armed:true,state:'post'});const G2=[gA];let gWait=0;const CRUMB=[];
   let lights=true,phase=STORY.offDone?'dark':(STORY.hacked?'alarm':'calm'),stillT=0;
   /* the security cage on the right side of the room: chain-link walls, a way in on the west, a way out on the north; a lever just outside the
      north gap drops both gates. Run through it with the guard on your heels and pull the lever once he is inside. */
@@ -5036,29 +5072,38 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   OB.push(...CB);OB.push([21.3,22,DZ-.9,DZ+.9]);OB.push([BXX-.5,BXX+.5,-16,BXZ+.2]);const obS=boxSolver(OB,.26);
   P.solve=(ox,oz,nx,nz)=>{const q=obS(ox,oz,cl(nx,-21.4,21.2),cl(nz,-15.5,15.4));return [cl(q[0],-21.4,21.2),cl(q[1],-15.5,15.4)]};
   P.solveG=P.solve;P.ground=()=>0;
-  const torch=heroTorch(hero,2.6);torch.set(0);const setLights=on=>{lights=on;hemi.intensity=on?.8:.78;hemi.color.setHex(on?0xaab6c0:0x7f8da0);key.intensity=on?.55:.22;heroL.intensity=0;torch.set(on?0:1);scrM.color.setRGB(on?.5:.3,on?.65:.4,on?.72:.46);G2.forEach(g=>{g.lightOn=!on;g.coneOn=!on})};
-  const alarm=()=>{phase='alarm';alarmBuzz(5,.05);balloon('Alarma: un guardia te persigue. <b>No te detengas</b>. Atráelo a la jaula de seguridad y ciérrala con la palanca de salida.',{ms:7000});gA.state='chase'};
+  const torch=heroTorch(hero,2.6);torch.set(0);const setLights=on=>{lights=on;hemi.intensity=on?.8:.78;hemi.color.setHex(on?0xaab6c0:0x7f8da0);key.intensity=on?.55:.22;heroL.intensity=0;torch.set(on?0:1);scrM.color.setRGB(on?.5:.3,on?.65:.4,on?.72:.46);};
+  const alarm=()=>{phase='alarm';alarmBuzz(5,.05);balloon('Alarma. El guardia viene por ti y <b>es más rápido que tú</b>. Corre a la jaula de seguridad y enciérralo con la palanca de salida.',{ms:7000});gA.state='chase';gWait=.6;CRUMB.length=0;CRUMB.push([gA.p.position.x,gA.p.position.z],[1.6,-1.1],[hero.position.x,hero.position.z])};
   P.uses.push({objs:[tScr],at:V3(TX,0,TZ+.95),r:1.2,use:()=>{if(STORY.hacked){arcShow(()=>{});return}termShow(()=>{STORY.hacked=true;tScr.material.color.setRGB(.6,1.6,.8);arcShow(()=>{alarm()})})}});
-  P.uses.push({objs:[lev],auto:true,ar:.7,at:V3(19.2,0,2.0),r:1.2,use:()=>{if(trapped)return;if(gA.state==='chase'&&inCage(gA.p.position)&&!inCage(hero.position)){trapped=true;STORY.trapped=true;gA.state='trapped';closeGates();balloon('El guardia quedó encerrado.',{ms:3000})}else{blip(200,.12,.05,'triangle');say(gA.state==='chase'?'Todavía no: el guardia tiene que estar dentro de la jaula.':'La palanca de la jaula.',3000)}}});
-  P.uses.push({objs:[ebox,lid],at:V3(BXX,0,-14.85),r:1.3,use:()=>{if(phase==='dark')return;if(!STORY.hacked){say('Un tablero eléctrico. Primero averigua para qué sirve.',3500);return}if(!trapped){say('Con un guardia persiguiéndote no puedes detenerte aquí. Enciérralo primero.',4500);return}lid.rotation.y=-1.6;lid.position.x=-.43;openBox(()=>{STORY.offDone=true;phase='dark';blip(1200,.05,.08,'square');setTimeout(()=>blip(160,.6,.08,'sine'),80);setLights(false);eLamp.material.color.setHex(0x30ff90);
-    gB.state='search';gB.range=6;gB.path=null;gB.target=null;balloon('Protocolo de seguridad: <b>te buscan en la oscuridad</b>. Que no te vean.',{ms:5200})})}});
-  P.uses.push({objs:[door],auto:true,at:V3(DX-.8,0,DZ),r:1.4,use:()=>{if(busy)return;if(lights||G2.some(g=>g.sees())){lose('Los guardias te vieron.');return}blip(140,.4,.08,'triangle');breakTo('tunnel')}});
+  /* the cage lever works by itself while you stand at it: the moment the guard is inside and you are out, the gates drop */
+  const tryTrap=()=>{if(trapped||gA.state!=='chase')return false;if(Math.hypot(hero.position.x-19.2,hero.position.z-2.2)<1.3&&inCage(gA.p.position)&&!inCage(hero.position)){trapped=true;STORY.trapped=true;gA.state='trapped';gA.path=null;closeGates();balloon('El guardia quedó encerrado.',{ms:3000});return true}return false};
+  P.uses.push({objs:[lev],auto:true,ar:.9,at:V3(19.2,0,2.0),r:1.2,use:()=>{if(trapped)return;if(!tryTrap()&&gA.state!=='chase')say('La palanca de la jaula.',2500)}});
+  P.uses.push({objs:[ebox,lid],at:V3(BXX,0,-14.85),r:1.3,use:()=>{if(phase==='dark')return;if(!STORY.cornea){say('Un tablero eléctrico: la luz de todo el piso.',3500);return}if(!trapped){say('No hay tiempo: el guardia viene detrás.',3000);return}lid.rotation.y=-1.6;lid.position.x=-.43;openBox(()=>{STORY.offDone=true;phase='dark';blip(1200,.05,.08,'square');setTimeout(()=>blip(160,.6,.08,'sine'),80);setLights(false);eLamp.material.color.setHex(0x30ff90);scanOff();balloon('Sin luz, el lector de la puerta se apagó.',{ms:4200})})}});
+  /* the cornea reader: it scans your eye and refuses you, you are nobody here; with the power cut it goes dark and the lock lets go */
+  const scanOff=()=>{scRingM.color.setHex(0x111416);scL.intensity=0;dl.material.color.setHex(0x1a1a1a)};let scanning=false;
+  const scanEye=()=>{if(scanning)return;scanning=true;walkTo=null;wpath=[];const el=document.createElement('div');el.className='w2-scan';el.innerHTML='<div class="sc-eye"><i></i><b></b></div><p>Reconocimiento de córnea</p>';host.appendChild(el);
+   hero.rotation.y=Math.PI/2;scRingM.color.setHex(0x58c8ff);const t0=a=>{};blip(880,.08,.04,'sine');let k=0;const sw=setInterval(()=>{blip(1400+((k++)%2)*300,.05,.025,'sine')},180);
+   setTimeout(()=>{clearInterval(sw);el.classList.add('no');el.querySelector('p').innerHTML='<b>Acceso denegado</b><br>Córnea no registrada';scRingM.color.setHex(0xff3a2a);scL.color.setHex(0xff3a2a);blip(220,.35,.08,'square');setTimeout(()=>blip(180,.45,.08,'square'),260)},2300);
+   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600);scanning=false;if(!STORY.cornea){STORY.cornea=true;say('Mientras haya luz, el lector no te va a dejar pasar.',5200)}},4400)};
+  P.uses.push({objs:[door,scan],auto:true,at:V3(DX-.8,0,DZ),r:1.4,use:()=>{if(busy)return;if(!STORY.hacked){say('Una puerta de seguridad con lector de córnea.',3500);return}if(lights){if(phase==='alarm'&&!trapped){blip(220,.2,.06,'square');say('Acceso denegado.',1500);return}scanEye();return}
+   blip(140,.4,.08,'triangle');const t0=performance.now();const fr=()=>{const k=Math.min(1,(performance.now()-t0)/700);door.position.z=DZ+k*1.5;if(k<1)requestAnimationFrame(fr)};fr();setTimeout(()=>breakTo('tunnel'),650)}});
   P.enter=()=>{bed('office');hero.position.set(-20,0,13.6);hero.rotation.y=Math.PI*.75;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300);if(STORY.hacked)tScr.material.color.setRGB(.6,1.6,.8);
-   if(phase==='dark'){setLights(false);eLamp.material.color.setHex(0x30ff90);gB.state='search'}else if(phase==='alarm'){if(trapped){gA.state='trapped';gA.p.position.set(19.5,0,-3);closeGates()}else{gA.state='chase';gA.p.position.set(-12,0,13)}}if(phase==='dark'&&trapped){gA.state='trapped';gA.p.position.set(19.5,0,-3);gAbox.off=false;gBbox.off=false;gateA.position.y=0;gateB.position.y=0;lh.rotation.x=-.6}};
+   if(phase==='dark'){setLights(false);eLamp.material.color.setHex(0x30ff90);scanOff()}else if(phase==='alarm'){if(trapped){gA.state='trapped';gA.p.position.set(19.5,0,-3);closeGates()}else{/* back after being caught: the guard starts again a few strides behind you */const hp=hero.position;gA.state='chase';gWait=1.4;if(hp.x>-6)gA.p.position.set(Math.max(-17.6,hp.x-8.5),0,-1.1);else gA.p.position.set(-17.6,0,cl(hp.z-8,-12,12));gA.path=null;CRUMB.length=0;if(hp.x>-6)CRUMB.push([hp.x,-1.1]);CRUMB.push([hp.x,hp.z])}}if(phase==='dark'&&trapped){gA.state='trapped';gA.p.position.set(19.5,0,-3);gAbox.off=false;gBbox.off=false;gateA.position.y=0;gateB.position.y=0;lh.rotation.x=-.6}};
   /* alarm state: the building flashes red until the lights are cut */
   if(!host.querySelector('.w2-alrm')){const d=document.createElement('div');d.className='w2-alrm';host.appendChild(d)}
   const redL=[];[[-10,8],[6,-8],[18,4],[-18,-10]].forEach(([x,z])=>{const l=new T.PointLight(0xff2a1a,0,18,2);l.position.set(x,4.5,z);S.add(l);redL.push(l)});
   P.exit=()=>{host.classList.remove('alarm-on')};
+  P.dbg={alarm:()=>{STORY.hacked=true;alarm()},scan:()=>scanEye(),st:()=>({trapped,phase,g:[+gA.p.position.x.toFixed(1),+gA.p.position.z.toFixed(1)],h:[+hero.position.x.toFixed(1),+hero.position.z.toFixed(1)],m:gA.state})};
   P.G2=G2;P.update=(dt,t)=>{const hp=hero.position;const al=phase==='alarm';host.classList.toggle('alarm-on',al);const fl=al?(Math.sin(t*5.2)>0?1:.15):0;redL.forEach(l=>l.intensity=fl*1.6);key.target.position.copy(hp);key.position.copy(hp).addScaledVector(key.userData.dir,30);
    if(lights)scrM.color.setRGB(.5+Math.sin(t*7)*.02,.65,.72);pulse(tm2,!STORY.hacked&&Math.hypot(hp.x-TX,hp.z-TZ)<3.5,t);pulse(eMk,STORY.hacked&&phase!=='dark'&&Math.hypot(hp.x-BXX,hp.z+14.85)<3.5,t);pulse(lMk,phase==='alarm'&&!trapped&&Math.hypot(hp.x-19.2,hp.z-2)<5,t);pulse(dMk,phase==='dark'&&Math.hypot(hp.x-DX,hp.z-DZ)<4,t);
    if(modal()||busy){G2.forEach(g=>g.update(dt,t));return}
    const nearDoor=Math.hypot(hp.x-DX,hp.z-DZ);
    if(heroSp<.25)stillT+=dt;else stillT=0;
    G2.forEach((g,gi)=>{
-    if(g.state==='post'){g.brain(dt,t,{chase:3.0,calm:()=>{if(Math.hypot(g.p.position.x-g.home.x,g.p.position.z-g.home.z)>.3)g.goPath(g.home.x,g.home.z,1.6,dt);else{g.face=-Math.PI/2+Math.sin(t*.3+gi)*.25;g.sp=lerp(g.sp,0,.2)}}})}
-    else if(g.state==='chase'){/* the pursuit only pushes you on: it keeps behind you while you move, and gets you only if you stop */const d=Math.hypot(hp.x-g.p.position.x,hp.z-g.p.position.z);g.ic.material.map=gIcons().x;g.ic.material.opacity=1;g.ic.position.set(g.p.position.x,2.25,g.p.position.z);
-     if(stillT>.15)g.goPath(hp.x,hp.z,2.6,dt);else if(d>2.3)g.goPath(hp.x,hp.z,Math.max(2.2,heroSp*.95),dt);else g.sp=lerp(g.sp,0,1-Math.exp(-dt*6));
-     if(d<1.1&&stillT>.9)lose('Te alcanzaron.')}
+    if(g.state==='post'){/* before the alarm he just stands his post, glancing around */if(g.p.position.distanceTo(GPOST)>.3)g.goPath(GPOST.x,GPOST.z,1.4,dt);else{g.face=Math.PI/2+Math.sin(t*.35)*.7;g.sp=lerp(g.sp,0,.2)}}
+    else if(g.state==='chase'){/* a little faster than you (7% more than your run): only a straight run through the cage gets you there first */const d=Math.hypot(hp.x-g.p.position.x,hp.z-g.p.position.z);g.ic.material.map=gIcons().x;g.ic.material.opacity=1;g.ic.position.set(g.p.position.x,2.25,g.p.position.z);
+     if(modal()){g.sp=0}else if(gWait>0){gWait-=dt;g.face=Math.atan2(hp.x-g.p.position.x,hp.z-g.p.position.z);g.sp=0}else{/* he runs exactly where you ran, step for step: so if you go through the cage, he goes through the cage */const lp=CRUMB[CRUMB.length-1];if(!lp||Math.hypot(hp.x-lp[0],hp.z-lp[1])>.3)CRUMB.push([hp.x,hp.z]);let w=CRUMB[0];while(w&&Math.hypot(w[0]-g.p.position.x,w[1]-g.p.position.z)<.25){CRUMB.shift();w=CRUMB[0]}if(w)g.moveTo(w[0],w[1],(P.speed*1.3*1.45)*1.07,dt);else g.moveTo(hp.x,hp.z,(P.speed*1.3*1.45)*1.07,dt)}
+     tryTrap();if(d<.85&&!trapped)lose('El guardia te alcanzó.')}
     else if(g.state==='trapped'){g.ic.material.opacity=0;/* paces behind the bars */if(!g.target||g.goPath(g.target.x,g.target.z,1.2,dt)){g.wait=(g.wait||0)+dt;if(!g.target||g.wait>1.5){g.wait=0;g.target=V3(rs(18,20.8),0,rs(-6.4,.4))}}g.seeT=0}
     else if(g.state==='search'){g.brain(dt,t,{chase:3.1,calm:()=>{if(!g.target||g.goPath(g.target.x,g.target.z,1.6,dt)){g.wait=(g.wait||0)+dt;if(!g.target||g.wait>1.1){g.wait=0;g.target=V3(rs(-18,20),0,[-13,-8.1,-4.6,-1.1,2.4,5.9,10][(rn()*7)|0])}}}})}
     g.update(dt,t)})};
@@ -5096,21 +5141,30 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   g.add(box(.02,.16,3.6,ink({col:0xb08a2a,rough:.6}),4.33,1.05,0));
   g.userData.drill=arm;return g}
  PL.tunnel=()=>{const P={camX:[-54,62],persp:true,dir:V3(.32,.4,1).normalize(),walk:true,zoom:mob?8:9.5,speed:2.8,uses:[],occ:[]};S.background=new T.Color(0x0a0b0c);S.fog=new T.Fog(0x0a0b0c,36,115);
-  S.add(new T.HemisphereLight(0xa3aaad,0x2e2823,.95));const key=sun(0xcdd3d6,.35,new T.Vector3(.2,1,.3),24);
+  S.add(new T.HemisphereLight(0xa3aaad,0x2e2823,.8));const key=sun(0xcdd3d6,.35,new T.Vector3(.2,1,.3),24);
   const R0=27,CY=24;const boreTex=ctex(canv(1024,256,(g,w,h)=>{g.fillStyle='#4e4c47';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(${rn()<.5?'255,255,255':'0,0,0'},${rs(.02,.06)})`;g.fillRect(rn()*w,rn()*h,rs(2,30),rs(1,3))}for(let y=0;y<h;y+=rs(10,30)){g.strokeStyle=`rgba(0,0,0,${rs(.05,.14)})`;g.lineWidth=rs(1,3);g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.01+y)*3);g.stroke()}}),[6,3]);
   const bore=mesh(new T.CylinderGeometry(R0,R0,150,64,1,true),ink({col:0xffffff,map:boreTex,rep:[6,3],rough:.95,side:T.BackSide}));bore.rotation.z=Math.PI/2;bore.position.y=CY;bore.castShadow=false;S.add(bore);
   const fw=2*Math.sqrt(R0*R0-CY*CY);S.add(box(150,.3,fw+1,ink({col:0x2c2b28,rough:.95}),0,-.3,0));
   /* lamps along the floor and hanging lights far above */
-  for(let x=-64;x<=64;x+=16){const l=new T.PointLight(0xffd0a0,1.5,26,2);l.position.set(x,6,0);S.add(l);}
+  for(let x=-64;x<=64;x+=16){const l=new T.PointLight(0xffd0a0,2.4,28,2);l.position.set(x,7,-1);S.add(l);}
   for(let x=-66;x<=66;x+=6)for(const s2 of[-1,1]){const lm=box(.3,.15,.3,keep(new T.MeshBasicMaterial({color:0xd0b890})),x,.1,s2*(fw/2-.3));S.add(lm)}
   /* the machines, parked in two rows; they are cover */
   const MC=[0x56584f,0x4d5148,0x5c574c,0x47494b];const mach=[];
   [[-44,-5.5],[-30,5],[-16,-5],[-2,4.6],[12,-5.2],[26,5.2],[40,-4.8],[-36,0],[8,.2],[32,0]].forEach(([x,z],i)=>{const d=digger(MC[i%4]);d.position.set(x,0,z);d.rotation.y=i%2?Math.PI:0;S.add(d);mach.push(d);/* collisions follow what you see: the hull and tracks, and the bucket where it rests near the ground; you can pass under the raised boom */{const sg=i%2?-1:1;P.occ.push([x-4.35,x+4.55,z-2.45,z+2.45].map((v,k)=>k<2?x+(v-x)*sg:v).sort((p,q)=>0));const o=P.occ[P.occ.length-1];if(o[0]>o[1]){const tmp=o[0];o[0]=o[1];o[1]=tmp}
    const bx0=x+sg*6.3,bx1=x+sg*7.7;P.occ.push([Math.min(bx0,bx1),Math.max(bx0,bx1),z+sg*.9-.65,z+sg*.9+.65].map(v=>v));const ob=P.occ[P.occ.length-1];if(ob[2]>ob[3]){const tmp=ob[2];ob[2]=ob[3];ob[3]=tmp}}});
-  /* patrols with flashlights */
-  const ZN=[[-54,-24],[-26,4],[2,30],[28,60]];
-  const GS=ZN.map((z,i)=>{const g=guard({at:V3(lerp(z[0],z[1],.5),0,i%2?8:-8),range:9,fov:.48,armed:true,light:true,state:'patrol',coneA:.08});g.lightOn=true;g.zone=z;return g});
-  const pick=g=>{for(let k=0;k<20;k++){const x=rs(g.zone[0],g.zone[1]),z=rs(-10.5,10.5);const q=P.solve(x,z,x,z);if(Math.abs(q[0]-x)<.01&&Math.abs(q[1]-z)<.01)return V3(x,0,z)}return V3(lerp(g.zone[0],g.zone[1],.5),0,0)};
+  /* the shadows: the floodlights hang over the middle of the tunnel, so each machine throws a pool of dark between itself and the wall.
+     Standing in one you are hidden (your flashlight goes off): a guard only finds you there if he walks right into you. In the light, they see you. */
+  const POOLS=[];const poolTex=ctex(canv(128,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.25,'rgba(0,0,0,1)');gr.addColorStop(.8,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=gr;g.fillRect(0,0,w,h);const g2=g.createLinearGradient(0,0,w,0);g2.addColorStop(0,'rgba(0,0,0,1)');g2.addColorStop(.12,'rgba(0,0,0,0)');g2.addColorStop(.88,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=g2;g.fillRect(0,0,w,h)}));
+  const poolM=keep(new T.MeshBasicMaterial({color:0x000000,map:poolTex,alphaMap:poolTex,transparent:true,opacity:.9,depthWrite:false}));
+  /* the dark also has a height: a soft volume of shade over each pool, so whoever stands in it goes dim too */
+  const volTex=ctex(canv(16,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.45,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=gr;g.fillRect(0,0,w,h)}));const volM=keep(new T.MeshBasicMaterial({color:0x000000,alphaMap:volTex,transparent:true,opacity:.7,depthWrite:false,side:T.FrontSide}));
+  const addPool=(x0,x1,z0,z1,flip)=>{POOLS.push([x0,x1,z0,z1]);const m=mesh(new T.PlaneGeometry(x1-x0+1.2,z1-z0+1),poolM);m.rotation.x=-Math.PI/2;if(flip)m.rotation.z=Math.PI;m.position.set((x0+x1)/2,.03,(z0+z1)/2);m.castShadow=false;m.renderOrder=2;S.add(m);const vg=new T.PlaneGeometry(x1-x0+.6,2.4);const v=mesh(vg,volM);v.position.set((x0+x1)/2,1.2,z1+.15);v.castShadow=false;v.renderOrder=3;S.add(v)};
+  /* the pools lie on the near side of each machine, towards the camera, so you can always see yourself crouched in them */
+  [[-44,-5.5],[-30,5],[-16,-5],[-2,4.6],[12,-5.2],[26,5.2],[40,-4.8],[-36,0],[8,.2],[32,0]].forEach(([x,z])=>{if(z>2)addPool(x-3.8,x+3.8,z+2.55,fw/2-1,true);else addPool(x-3.6,x+3.6,z+2.55,z+3.95,true)});
+  const inPool=p=>POOLS.some(q=>p.x>q[0]&&p.x<q[1]&&p.z>q[2]&&p.z<q[3]);P.hidden=inPool;
+  /* the patrols never stop: each walks its own round across the tunnel, through the lit gaps between the machines */
+  const ROUTES=[[[-58,0],[-50,0],[-50,-8.2],[-38,-8.2],[-38,3],[-50,3]],[[-36,-3.3],[-24,-1],[-24,8.4],[-36,8.4]],[[-22,0],[-9,0],[-9,-9],[-22,-9]],[[-8,-1.5],[5,-1.5],[5,8.5],[-8,8.5]],[[4,3.4],[18,1],[18,-9.5],[4,-9.5]],[[20,-1],[33,-3.3],[33,8.6],[20,8.6]],[[34,3.5],[47,1],[47,-9],[34,-9]],[[44,2],[56,2],[56,9],[44,9],[44,-6],[56,-6]]];
+  const GS=P.GS=ROUTES.map((r,i)=>{const g=guard({at:V3(r[0][0],0,r[0][1]),range:10,fov:.55,armed:true,state:'patrol'});g.route=r;g.ri=(i%r.length);g.zone=[r[0][0],r[0][0]];return g});
   const heroL=new T.PointLight(0xc9d4dc,.7,3.2,2);heroL.position.set(0,1.4,.4);
   /* the end: an opening onto the cavern, bright with haze */
   const glow=mesh(new T.CircleGeometry(R0*.9,48),keep(new T.MeshBasicMaterial({color:new T.Color(1.6,1.6,1.55),transparent:true,opacity:.85})));glow.rotation.y=-Math.PI/2;glow.position.set(74,CY,0);glow.castShadow=false;S.add(glow);
@@ -5133,13 +5187,14 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   hero=person();let cp=null;
   P.solve=(ox,oz,nx,nz)=>{let x=cl(nx,-66,72),z=cl(nz,-fw/2+1,fw/2-1);for(const b of P.occ){if(b.off)continue;const r=.3;if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r){const dl=x-(b[0]-r),dr=(b[1]+r)-x,dn=z-(b[2]-r),df=(b[3]+r)-z,m=Math.min(dl,dr,dn,df);if(m===dl)x=b[0]-r;else if(m===dr)x=b[1]+r;else if(m===dn)z=b[2]-r;else z=b[3]+r}}return [x,z]};
   P.solveG=P.solve;P.ground=()=>0;
-  heroTorch(hero,2.2);P.enter=o=>{hero.add(heroL);bed('deep');setTimeout(()=>{if(cur===P&&!STORY.tunHint){STORY.tunHint=true;say('El túnel está cerrado al fondo por una reja.',5000)}},2500);const c=o&&o.cp;hero.position.copy(c||V3(-62,0,0));hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
+  const torch=heroTorch(hero,2.2);P.enter=o=>{hero.add(heroL);bed('deep');setTimeout(()=>{if(cur===P&&!STORY.tunHint){STORY.tunHint=true;say('El túnel está cerrado al fondo por una reja. Avanza por las sombras.',5500)}},2500);const c=o&&o.cp;hero.position.copy(c||V3(-62,0,0));hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
   P.update=(dt,t)=>{const hp=hero.position;key.target.position.copy(hp);key.position.copy(hp).addScaledVector(key.userData.dir,30);
    /* a checkpoint halfway */
    if(hp.x>4&&!P.cpNow)P.cpNow=V3(4,0,0);
    LV.forEach(L=>pulse(L.mk,!L.on&&Math.hypot(hp.x-L.x,hp.z-L.z)<5,t));
    if(gateUp&&gate.position.y<7.5)gate.position.y+=dt*2.2;
-   GS.forEach(g=>{g.brain(dt,t,{chase:3.3,calm:()=>{if(!g.target||g.goPath(g.target.x,g.target.z,1.55,dt)){g.wait=(g.wait||0)+dt;g.face+=Math.sin(t*2+g.zone[0])*dt*.8;if(!g.target||g.wait>rs(.4,1.6)){g.wait=0;g.target=pick(g)}}},giveUp:()=>{g.target=null}});
+   const hid=inPool(hp);torch.set(hid?0:1);heroL.intensity=hid?0:.7;
+   GS.forEach(g=>{g.brain(dt,t,{chase:5.0,calm:()=>{const w=g.route[g.ri];if(g.goPath(w[0],w[1],1.75,dt)){g.wait=(g.wait||0)+dt;g.sp=0;if(g.wait>.6){g.wait=0;g.ri=(g.ri+1)%g.route.length;g.path=null}}},giveUp:()=>{g.path=null}});
     g.update(dt,t)});
    hzA+=dt*(mob?2:4);while(hzA>1){hzA--;haze.add({p:V3(rs(55,72),rs(0,6),rs(-8,8)),v:V3(rs(-1.5,-.5),rs(.1,.4),rs(-.2,.2)),s0:rs(4,8),grow:1.5,L:rs(5,8),drag:.9,a:.25,c:[.85,.85,.84]})}haze.step(dt);
    if(hp.x>68&&!busy)breakTo('cavern')};
@@ -5246,64 +5301,68 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
    pulse(edge,Math.abs(hp.x-EX)<5,t)};
   return P};
 
- /* ================= XI. the trance: you sit among the greys and a consciousness speaks to you. You keep every sense, and the music never stops.
-    What they strip away is who you were: they shout your memories and your identity at you, and you have to stay still and let each one go.
-    Last they take your image, the projection you call a body, until only a red sphere is left. Move, or say yes to keeping what you were, and the step begins again. ================= */
- PL.trance=()=>{const P={walk:false,persp:true,dir:V3(0,.16,1).normalize(),zoom:mob?2.6:2.4,uses:[],occ:[]};S.background=new T.Color(0x05040a);S.fog=new T.Fog(0x05040a,30,90);
-  S.add(new T.HemisphereLight(0xb9b2d8,0x140c10,.9));const key=new T.PointLight(0xfff2e6,1.4,14,2);key.position.set(1.6,3.2,3);S.add(key);
+ /* ================= XI. the trance: you float on your back among the greys. Nobody speaks words: the greys talk in a rattling tongue you don't understand,
+    and only the drift of what they mean reaches you, underneath. You keep every sense and the music never stops. What goes is who you were:
+    it rises out of you like dust from a lamp and the colour drains from you, step by step; last the image itself, until only a red sphere is left,
+    and it floats away. Move, or reach for what is leaving, and the step begins again. ================= */
+ PL.trance=()=>{const P={walk:false,persp:true,dir:V3(0,.55,1).normalize(),zoom:mob?2.9:2.6,uses:[],occ:[]};S.background=new T.Color(0x05040a);S.fog=new T.Fog(0x05040a,30,90);
+  S.add(new T.HemisphereLight(0xb9b2d8,0x140c10,.9));const key=new T.PointLight(0xfff2e6,1.3,14,2);key.position.set(1.4,3.4,2.6);S.add(key);
   {const n=mob?500:1100,g=new T.BufferGeometry(),pa=new Float32Array(n*3);for(let i=0;i<n;i++){const r=rs(18,60),a=rn()*Math.PI*2,b=rs(-.6,.9);pa.set([Math.cos(a)*r*Math.cos(b),Math.sin(b)*r+2,Math.sin(a)*r*Math.cos(b)-10],i*3)}g.setAttribute('position',new T.BufferAttribute(pa,3));P.stars=new T.Points(g,keep(new T.PointsMaterial({color:0xd8d0ff,size:.09,transparent:true,opacity:.8})));S.add(P.stars)}
   const hz=mesh(new T.PlaneGeometry(60,30),keep(new T.MeshBasicMaterial({map:ctex(canv(256,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h*.55,4,w/2,h*.55,w*.5);gr.addColorStop(0,'rgba(110,70,150,.32)');gr.addColorStop(.5,'rgba(50,30,80,.14)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)})),transparent:true,depthWrite:false})));hz.position.set(0,3,-16);S.add(hz);
-  /* the greys around you, in a half ring behind and beside you so none of them hides you from the camera */
-  const bs=[];for(let i=0;i<6;i++){const b=being();const a=Math.PI*(1.08+i/5*.84);b.position.set(Math.cos(a)*2.3,0,Math.sin(a)*1.9-.1);b.lookAt(0,0,0);S.add(b);b.userData.halo.intensity=1.6;b.userData.skin.emissive.setRGB(.1,.1,.13);b.userData.eyeM.color.setRGB(2,2,2.2);bs.push(b)}
-  const floor=mesh(new T.CircleGeometry(3.4,48),keep(new T.MeshBasicMaterial({color:0x1a1424,transparent:true,opacity:.6})));floor.rotation.x=-Math.PI/2;floor.position.y=.01;S.add(floor);
-  hero=person();const u=hero.userData;u.posed=true;hero.rotation.y=0;
-  const sit=()=>{u.pelvis.position.y=.34;u.pelvis.rotation.x=0;u.torso.rotation.x=.04;u.head.rotation.x=.12;for(const [L,s2] of[[u.lL,-1],[u.lR,1]]){L.hp.rotation.set(-1.45,0,s2*.62);L.kn.rotation.x=2.45}
-   for(const [A,s2] of[[u.aL,-1],[u.aR,1]]){A.sh.rotation.set(-.28,0,s2*.22);A.el.rotation.x=-.85}};sit();
+  /* the greys stand in a half ring behind you, close, looking down at you */
+  const bs=[];for(let i=0;i<6;i++){const b=being();const a=Math.PI*(1.06+i/5*.88);b.userData.home=[Math.cos(a)*2.35,Math.sin(a)*1.3-.35];b.position.set(b.userData.home[0],0,b.userData.home[1]);b.lookAt(0,.9,0);S.add(b);b.userData.halo.intensity=1.4;b.userData.skin.emissive.setRGB(.08,.08,.1);b.userData.eyeM.color.setRGB(2,2,2.2);bs.push(b)}
+  const floor=mesh(new T.CircleGeometry(3.2,48),keep(new T.MeshBasicMaterial({color:0x1a1424,transparent:true,opacity:.55})));floor.rotation.x=-Math.PI/2;floor.position.y=.01;S.add(floor);
+  /* you lie on your back in the air, head to the left, face up, arms loose */
+  hero=person();const u=hero.userData;u.posed=true;const piv=new T.Group();S.add(piv);piv.add(hero);
+  piv.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V3(0,0,-1),V3(-1,0,0),V3(0,1,0)));
+  const lie=t=>{u.pelvis.rotation.set(0,0,0);u.torso.rotation.x=0;u.head.rotation.x=-.05+Math.sin(t*.5)*.03;for(const [L,s2] of[[u.lL,-1],[u.lR,1]]){L.hp.rotation.set(.04,0,s2*.06);L.kn.rotation.x=.08}
+   for(const [A,s2] of[[u.aL,-1],[u.aR,1]]){A.sh.rotation.set(.05,0,s2*(.32+Math.sin(t*.7+s2)*.04));A.el.rotation.x=-.12}};lie(0);
+  /* the colour leaves you as they take what you were: every material of the body slides towards a pale grey */
+  const HM=[];hero.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;HM.push({m,c0:m.material.color.clone()})}});let drain=0,drainT=0;
+  const paint=()=>HM.forEach(({m,c0})=>{const l=c0.r*.3+c0.g*.59+c0.b*.11;m.material.color.setRGB(lerp(c0.r,l*.8+.25,drain),lerp(c0.g,l*.8+.25,drain),lerp(c0.b,l*.8+.3,drain))});
   const orbM=keep(new T.MeshBasicMaterial({color:new T.Color(1.05,.04,.03),transparent:true,opacity:0}));const orb=mesh(new T.SphereGeometry(.13,24,16),orbM);orb.castShadow=false;S.add(orb);const orbL=new T.PointLight(0xff3020,0,5,2);S.add(orbL);
-  const dust=flipSys('fx_smoke',mob?60:120,false);
+  const dust=flipSys('fx_smoke',mob?60:120,false);const motes=flipSys('fx_smoke',mob?80:160,false);
   const meshesOf=o=>{const out=[];o.traverse(m=>{if(m.isMesh)out.push(m)});return out};
-  /* the image goes in this order while you hold still: hands, arms, legs, head, then everything left */
-  const PARTS=[[...meshesOf(u.aL.hand),...meshesOf(u.aR.hand)],[...meshesOf(u.aL.sh),...meshesOf(u.aR.sh)],[...meshesOf(u.lL.hp),...meshesOf(u.lR.hp)],meshesOf(u.head),meshesOf(hero)];
-  const vanish=list=>{list.forEach(m=>{if(!m.visible)return;const wp=new T.Vector3();m.getWorldPosition(wp);for(let k=0;k<4;k++)dust.add({p:wp.clone().add(V3(rs(-.06,.06),rs(-.06,.06),rs(-.06,.06))),v:V3(rs(-.3,.3),rs(.2,.7),rs(-.3,.3)),s0:rs(.06,.12),grow:1.4,L:rs(1.2,2),drag:.4,a:.5,c:[1,.92,.9]});m.visible=false});swoosh(1.1,false)};
+  const PARTS=[[...meshesOf(u.aL.hand),...meshesOf(u.aR.hand)],[...meshesOf(u.lL.kn),...meshesOf(u.lR.kn)],[...meshesOf(u.aL.sh),...meshesOf(u.aR.sh)],[...meshesOf(u.lL.hp),...meshesOf(u.lR.hp)],meshesOf(u.head),meshesOf(hero)];
+  const vanish=list=>{list.forEach(m=>{if(!m.visible)return;const wp=new T.Vector3();m.getWorldPosition(wp);for(let k=0;k<4;k++)dust.add({p:wp.clone().add(V3(rs(-.06,.06),rs(-.06,.06),rs(-.06,.06))),v:V3(rs(-.2,.2),rs(.3,.8),rs(-.2,.2)),s0:rs(.06,.12),grow:1.4,L:rs(1.4,2.2),drag:.4,a:.5,c:[.95,.93,1]});m.visible=false});swoosh(1.1,false)};
   const restore=()=>PARTS.forEach(l=>l.forEach(m=>m.visible=true));
-  /* shouting: each grey in turn leans in and shouts a memory; the words hang over its head until you let them go */
-  /* each shout takes its own place on screen, on the side of the grey that shouts it, so the words never pile up or cover you */
-  const SLOT=[[19,28],[81,31],[18,76],[82,79]];
-  let shouts=[];const shout=(txt,k)=>{const sl=k%4,left=sl%2===0;const b=bs[left?[0,1,2][(k+si)%3]:[3,4,5][(k+si)%3]];const el=document.createElement('div');el.className='w2-shout';el.textContent=txt;el.style.left=SLOT[sl][0]+'%';el.style.top=SLOT[sl][1]+'%';host.appendChild(el);shouts.forEach(o=>o.el.style.opacity='.45');const s={el,b,lean:1};shouts.push(s);
-   const f=rs(150,230);blip(f,.42,.05,'sawtooth');blip(f*1.5,.36,.03,'sawtooth');blip(f*2.02,.3,.018,'square');return s};
-  const release=()=>{shouts.forEach(s=>{s.el.classList.add('go');setTimeout(()=>s.el.remove(),2300)});shouts=[]};
-  const clearShouts=()=>{shouts.forEach(s=>s.el.remove());shouts=[]};
+  /* their tongue: glyphs drawn on the spot, never the same twice, revealed as the rattle speaks; the gist of it comes underneath */
+  const glyphs=n=>{const W=30,H=44,c=document.createElement('canvas');c.width=n*W+20;c.height=H+8;const g=c.getContext('2d');g.strokeStyle='#eef2ff';g.lineCap='round';g.lineWidth=2.4;
+   for(let i=0;i<n;i++){const x0=10+i*W,y0=4;if(rn()<.16)continue;g.beginPath();const k=2+((rn()*3)|0);for(let j=0;j<k;j++){const r=rn();if(r<.35){g.moveTo(x0+rs(4,W-8),y0+rs(4,H-6));g.lineTo(x0+rs(4,W-8),y0+rs(4,H-6))}else if(r<.7){g.moveTo(x0+W/2+8,y0+H/2);g.arc(x0+W/2,y0+H/2,rs(5,12),rs(0,3),rs(3,6.3))}else{g.moveTo(x0+rs(5,W-9),y0+4);g.quadraticCurveTo(x0+rs(0,W),y0+H/2,x0+rs(5,W-9),y0+H-4)}}g.stroke();if(rn()<.4){g.beginPath();g.arc(x0+rs(6,W-8),y0+rs(6,H-6),2.4,0,7);g.fillStyle='#eef2ff';g.fill()}}return c.toDataURL()};
+  let sayEl=null;const speak=(meaning,cb,bi)=>{if(sayEl){const o=sayEl;o.classList.add('out');setTimeout(()=>o.remove(),900)}const n=Math.min(22,8+Math.round(meaning.length/5));const dur=Math.max(2.2,n*.17);
+   const el=document.createElement('div');el.className='w2-alien';el.style.setProperty('--d',dur+'s');el.innerHTML=`<img alt="" src="${glyphs(n)}"><p>${meaning}</p>`;host.appendChild(el);sayEl=el;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+   alienVoice(dur,.17);const b=bs[bi!=null?bi:(rn()*bs.length)|0];b.userData.talk=dur;setTimeout(()=>{if(cur===P&&cb)cb()},dur*1000+Math.max(1800,meaning.length*55))};
+  const sayAll=(ms,cb)=>{let i=0;const nx=()=>{if(i>=ms.length){cb&&cb();return}speak(ms[i],nx,(i*2+si)%6);i++};nx()};
   const STEPS=[
-   {say:['Respira. Aquí no te vamos a quitar nada de lo que sientes: vas a seguir viendo, oyendo, sintiendo.','Lo que vamos a quitarte es quien fuiste.','Ellos te gritarán lo que recuerdas. Tú no respondas, no te muevas. Déjalo ir.']},
-   {say:['Empecemos por el principio.'],shouts:['¡La casa donde creciste!','¡Tu madre llamándote a comer!','¡El patio, la tierra, el olor a lluvia!','¡Tu primer miedo!'],tempt:'¿Quieres quedarte con tu infancia?'},
-   {say:['Ahora, lo que te contaron que eras.'],shouts:['¡Tu nombre!','¡Tu cara en el espejo!','¡Tu edad!','¡Tu ciudad!']},
-   {say:['Y lo que amaste.'],shouts:['¡La primera canción que te hizo llorar!','¡La guitarra!','¡Los que se fueron!','¡Lo que quisiste ser!'],tempt:'¿Quieres conservar lo que amaste?'},
-   {say:['Ya no queda nadie que recordar. Solo queda tu imagen: esa proyección que llamas cuerpo.','Suéltala también.'],body:true},
-   {say:['Eso que queda eres tú: una esfera roja, sin forma, sin nombre, sin tiempo.','Ahora vuelve. Alguien te está esperando.'],end:true}];
-  let si=0,trial=null,moved=false;const onIn=()=>{if(trial&&!trial.choice)moved=true};
+   {say:['Llegaste a la orilla de lo que eres.','No sostengas nada. Solo quédate.']},
+   {say:['Lo que recuerdas se desprende de ti como polvo de una lámpara.'],dur:9,drain:.33,tempt:true},
+   {say:['El nombre era una cuerda atada a la orilla. La soltamos.'],dur:8,drain:.6},
+   {say:['Lo que amaste no se pierde: vuelve al río del que vino.'],dur:9,drain:.85,tempt:true},
+   {say:['La forma era un reflejo sobre el agua. Deja que el agua se calme.'],dur:9,body:true},
+   {say:['Esto queda. Esto eres.','Ahora ve.'],end:true}];
+  let si=0,trial=null,moved=false,hinted=false;const onIn=()=>{if(trial)moved=true};
   const prog=document.createElement('div');prog.className='w2-still';prog.innerHTML='<i></i><span>Quédate quieto</span>';prog.hidden=true;host.appendChild(prog);
-  const tempt=document.createElement('div');tempt.className='w2-tempt';tempt.hidden=true;tempt.innerHTML='<p></p><div><button data-a="si">Sí</button><button data-a="no">No</button></div>';host.appendChild(tempt);tempt.style.top='auto';tempt.style.bottom='13%';
-  ['pointerdown','click'].forEach(ev=>tempt.addEventListener(ev,e=>e.stopPropagation()));
-  const runStep=()=>{const st=STEPS[si];if(!st)return;talk(st.say,null,()=>{if(st.end){finish();return}if(!st.shouts&&!st.body){si++;runStep();return}startTrial(st)})};
-  const startTrial=st=>{moved=false;clearShouts();restore();if(st.body){orbM.opacity=.25}
-   trial={st,t:0,dur:st.body?8:(st.shouts.length*1.5+2.2),choice:false,asked:false,next:0,k:0};prog.hidden=false;prog.querySelector('i').style.width='0%'};
-  const fail=msg=>{const st=trial.st;trial=null;prog.hidden=true;tempt.hidden=true;clearShouts();restore();orbM.opacity=0;blip(160,.4,.06,'sine');talk([msg||'Te aferraste. Volvamos a intentarlo.'],null,()=>startTrial(st))};
-  tempt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!trial)return;tempt.hidden=true;trial.choice=false;if(b.dataset.a==='si')fail('Te aferraste a lo que eras. Suéltalo otra vez.');else{moved=false;blip(520,.2,.04,'sine')}});
-  const finish=()=>{prog.hidden=true;const t0=performance.now();const fr=()=>{const k=Math.min(1,(performance.now()-t0)/3200);orb.position.y=1.15+k*k*4;orb.scale.setScalar(1+k*.6);if(k<1&&cur===P)requestAnimationFrame(fr);else if(cur===P){STORY.sphere=true;tuneTo('salt',{final:true,sphere:true})}};fr()};
-  P.enter=()=>{bed('deep');hero.position.set(0,.9,0);resize();camT.copy(hero.position);camTS.copy(hero.position);fade.classList.remove('on');addEventListener('keydown',onIn,true);host.addEventListener('pointerdown',onIn,true);setTimeout(()=>{if(cur===P)runStep()},1600)};
-  P.exit=()=>{removeEventListener('keydown',onIn,true);host.removeEventListener('pointerdown',onIn,true);clearShouts();prog.remove();tempt.remove()};
-  P.focus=()=>V3(0,1.05,0);
-  const pv=new T.Vector3();
-  P.update=(dt,t)=>{hero.position.y=.9+Math.sin(t*.8)*.05;sit();const cp=new T.Vector3();u.torso.getWorldPosition(cp);orb.position.copy(cp).add(V3(0,.22,.12));orbL.position.copy(orb.position);orbL.intensity=orbM.opacity*2.4+(orbM.opacity?Math.sin(t*3)*.4:0);
-   bs.forEach((b,i)=>{const sh=shouts.find(s=>s.b===b&&s.lean>0);b.userData.lean=lerp(b.userData.lean||0,sh?1:0,.08);const a=Math.PI*(1.08+i/5*.84),r=1-b.userData.lean*.28;b.position.set(Math.cos(a)*2.3*r,Math.sin(t*1.2+i)*.04,(Math.sin(a)*1.9-.1)*r);b.lookAt(0,b.position.y,0);b.rotation.x=b.userData.lean*.18;b.userData.halo.intensity=1.6+b.userData.lean*2.4+Math.sin(t*2+i)*.3});
-   shouts.forEach(s=>{if(s.lean>0)s.lean-=dt/1.6});
-   P.stars.rotation.y+=dt*.01;dust.step(dt);
-   if(trial){if(moved){fail();return}const st=trial.st;if(!trial.choice)trial.t+=dt;
-    if(st.shouts){trial.next-=trial.choice?0:dt;if(trial.k<st.shouts.length&&trial.next<=0){shout(st.shouts[trial.k],trial.k);trial.k++;trial.next=1.5}}
-    if(st.body){const k=Math.floor(trial.t/trial.dur*PARTS.length*1.02);for(let i=0;i<Math.min(k,PARTS.length);i++)if(PARTS[i].some(m=>m.visible))vanish(PARTS[i]);orbM.opacity=Math.min(1,.25+trial.t/trial.dur*.9)}
-    if(st.tempt&&!trial.asked&&st.shouts&&trial.k>=Math.min(3,st.shouts.length)){trial.asked=true;trial.choice=true;tempt.querySelector('p').textContent=st.tempt;tempt.hidden=false}
-    prog.querySelector('i').style.width=Math.min(100,trial.t/trial.dur*100)+'%';
-    if(trial.t>=trial.dur&&!trial.choice){trial=null;prog.hidden=true;release();blip(660,.2,.04,'sine');if(st.body){vanish(PARTS[4]);orbM.opacity=1}si++;setTimeout(()=>{if(cur===P)runStep()},900)}}};
+  /* the lure: a warm light rises from you, like a memory that wants to be held; reaching for it is holding on */
+  const lureM=keep(new T.MeshBasicMaterial({color:new T.Color(1.6,1.2,.6),transparent:true,opacity:0}));const lure=mesh(new T.SphereGeometry(.07,14,10),lureM);lure.castShadow=false;S.add(lure);const lureL=new T.PointLight(0xffc070,0,3,2);S.add(lureL);
+  const runStep=()=>{const st=STEPS[si];if(!st)return;sayAll(st.say,()=>{if(st.end){finish();return}if(!st.dur){si++;runStep();return}startTrial(st)})};
+  const startTrial=st=>{moved=false;restore();if(!st.body)orbM.opacity=0;else orbM.opacity=.2;trial={st,t:0,lure:st.tempt?rs(2.6,4.2):-1,d0:drain};prog.hidden=false;prog.querySelector('i').style.width='0%';if(!hinted){hinted=true;say('No te muevas ni toques nada.',3200)}};
+  const fail=()=>{const st=trial.st;drain=trial.d0;paint();trial=null;prog.hidden=true;lureM.opacity=0;lureL.intensity=0;restore();orbM.opacity=0;blip(160,.4,.05,'sine');speak('Te aferraste. Volvamos a soltar.',()=>startTrial(st))};
+  /* at the end the sphere rises out of where you were and floats away into the dark; only then does the place change */
+  const finish=()=>{prog.hidden=true;if(sayEl){const o=sayEl;setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),900)},1500)}const p0=orb.position.clone();const t0=performance.now();
+   const fr=()=>{if(cur!==P)return;const k=Math.min(1,(performance.now()-t0)/6500),e=k*k*(3-2*k);orb.position.set(p0.x+Math.sin(k*3)*.25*k,p0.y+e*5.5,p0.z-e*7);orbL.position.copy(orb.position);P.fo=orb.position;if(k<1)requestAnimationFrame(fr);else{STORY.sphere=true;tuneTo('salt',{final:true,sphere:true})}};fr()};
+  P.enter=()=>{bed('deep');piv.position.set(0,1.05,0);hero.position.set(0,0,0);resize();const f=V3(0,1.05,0);camT.copy(f);camTS.copy(f);fade.classList.remove('on');addEventListener('keydown',onIn,true);host.addEventListener('pointerdown',onIn,true);setTimeout(()=>{if(cur===P)runStep()},1800)};
+  P.exit=()=>{removeEventListener('keydown',onIn,true);host.removeEventListener('pointerdown',onIn,true);if(sayEl)sayEl.remove();prog.remove()};
+  P.focus=()=>P.fo?V3(lerp(0,P.fo.x,.5),lerp(1.05,P.fo.y,.55),lerp(0,P.fo.z,.5)):V3(0,1.05,0);
+  P.update=(dt,t)=>{piv.position.y=1.05+Math.sin(t*.6)*.05;piv.rotation.y=0;lie(t);const cp=new T.Vector3();u.torso.getWorldPosition(cp);if(!P.fo){orb.position.copy(cp).add(V3(0,.18,0));orbL.position.copy(orb.position)}orbL.intensity=orbM.opacity*2.4+(orbM.opacity?Math.sin(t*3)*.4:0);
+   bs.forEach((b,i)=>{const tk=(b.userData.talk||0)>0;if(tk)b.userData.talk-=dt;b.userData.lean=lerp(b.userData.lean||0,tk?1:0,.06);const [hx,hz2]=b.userData.home,r=1-b.userData.lean*.18;b.position.set(hx*r,Math.sin(t*1.1+i)*.03,hz2*r);b.lookAt(0,b.position.y+.6,0);b.rotation.x+=b.userData.lean*.22;b.userData.halo.intensity=1.4+b.userData.lean*2+Math.sin(t*2+i)*.25;b.userData.eyeM.color.setRGB(2+b.userData.lean*2,2+b.userData.lean*2,2.2+b.userData.lean*2)});
+   P.stars.rotation.y+=dt*.01;dust.step(dt);motes.step(dt);
+   if(trial){if(moved){fail();return}const st=trial.st;trial.t+=dt;const k=Math.min(1,trial.t/st.dur);
+    /* what you were leaves as warm motes rising off the body, and the colour goes with them */
+    if(!st.body){drainT+=dt;if(drainT>.07){drainT=0;const m=HM[(rn()*HM.length)|0].m;if(m.visible){const wp=new T.Vector3();m.getWorldPosition(wp);motes.add({p:wp,v:V3(rs(-.12,.12),rs(.35,.8),rs(-.12,.12)),s0:rs(.03,.07),grow:1.2,L:rs(2,3.4),drag:.2,a:.55,c:[1,.85,.6]})}}drain=lerp(trial.d0,st.drain,k);paint()}
+    if(trial.lure>0&&trial.t>trial.lure){const lt=trial.t-trial.lure;lureM.opacity=Math.min(.95,lt*.8)*(lt<4.5?1:Math.max(0,1-(lt-4.5)));lure.position.set(cp.x+Math.sin(lt*1.3)*.4,cp.y+.3+lt*.22,cp.z+.4+lt*.35);lureL.position.copy(lure.position);lureL.intensity=lureM.opacity*1.8;if(lt>.1&&lt<.2&&!trial.lb){trial.lb=1;blip(660,.5,.03,'sine');setTimeout(()=>blip(880,.6,.025,'sine'),300);setTimeout(()=>blip(740,.8,.02,'sine'),650)}}
+    if(st.body){const n=Math.floor(k*PARTS.length*1.02);for(let i=0;i<Math.min(n,PARTS.length);i++)if(PARTS[i].some(m=>m.visible))vanish(PARTS[i]);orbM.opacity=Math.min(1,.2+k*.95)}
+    prog.querySelector('i').style.width=(k*100)+'%';
+    if(k>=1){trial=null;prog.hidden=true;lureM.opacity=0;lureL.intensity=0;blip(660,.2,.04,'sine');if(st.body){vanish(PARTS[5]);orbM.opacity=1}si++;setTimeout(()=>{if(cur===P)runStep()},700)}}};
   return P};
 
  /* ================= XI. the demiurge: two questions ================= */
@@ -5320,7 +5379,7 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
  const Q2T='Ahora la proyección se apaga y vuelves. Pero <b>esta historia quedará guardada en este pergamino que te entrego, para que nunca la olvides.</b>';
  const demiEl=document.createElement('div');demiEl.className='w2-demi';demiEl.hidden=true;demiEl.innerHTML='<div class="dm-t"></div><div class="dm-q"></div>';host.appendChild(demiEl);
  let demiOpen=false,q1Done=false;
- function demiType(html,cb){const te=demiEl.querySelector('.dm-t');te.innerHTML=html;te.classList.remove('in');void te.offsetWidth;te.classList.add('in');if(cb)setTimeout(cb,1200)}
+ function demiType(html,cb){if(VOICE==='devil')devilVoice(html);const te=demiEl.querySelector('.dm-t');te.innerHTML=html;te.classList.remove('in');void te.offsetWidth;te.classList.add('in');if(cb)setTimeout(cb,1200)}
  function demiBtns(){const q=demiEl.querySelector('.dm-q');q.innerHTML='';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();blip(220,.3,.05,'sine');f()});q.appendChild(b)};
   if(!q1Done)add('¿Por qué estoy solo?',()=>{q1Done=true;try{localStorage.setItem('w2_q1','1')}catch(e){}q.innerHTML='';demiType(demiAnswer(),()=>demiBtns())});
   add('¿Qué pasa ahora?',()=>{q.innerHTML='';demiType(Q2T,()=>{setTimeout(()=>demiEnd(),3800)})})}
@@ -5329,7 +5388,7 @@ pulse(am,gd.state==='post'&&Math.hypot(hp.x-AX,hp.z+2.95)<4,t);
   let tm=0,ta=0,done=false;const next=()=>{if(done)return;clearTimeout(tm);clearTimeout(ta);i++;if(i<lines.length)step();else{done=true;q.innerHTML='';demiEl.hidden=true;demiOpen=false;onEnd&&onEnd()}};
   const step=()=>{demiType(lines[i]);if(onLine)onLine(i);q.innerHTML='';const b=document.createElement('button');b.textContent='›';b.title='Siguiente';b.addEventListener('click',e=>{e.stopPropagation();blip(260,.15,.04,'sine');next()});ta=setTimeout(()=>{if(!done)q.appendChild(b)},700);tm=setTimeout(next,readMs(lines[i])+900)};step()}
  function demiShow(){demiOpen=true;clearBal();walkTo=null;demiEl.hidden=false;demiType(q1Done?'Te queda una pregunta.':'Pregunta.');demiBtns()}
- function demiEnd(){bowl(293.66,.4);fade.classList.add('on');setTimeout(()=>{demiEl.hidden=true;demiOpen=false;if(ctx.done)ctx.done();try{close()}catch(e){}setTimeout(()=>{try{if(typeof comicOpen==='function')comicOpen(2)}catch(e){}},350)},1500)}
+ function demiEnd(){bowl(293.66,.4);fade.classList.add('on');setTimeout(()=>{demiEl.hidden=true;demiOpen=false;if(ctx.done)ctx.done();try{close(true)}catch(e){}setTimeout(()=>{try{if(typeof comicOpen==='function')comicOpen(2,{w2mus:true})}catch(e){}},350)},1500)}
 
 const modal=()=>memOpen||termOpen||arcOpen||demiOpen||boxOn;
  /* places that act on their own once you step into their circle (doors, hatches): no need to click */
@@ -5347,11 +5406,11 @@ const modal=()=>memOpen||termOpen||arcOpen||demiOpen||boxOn;
   if(markM&&markM.visible){markM.userData.t+=dt;const k=markM.userData.t;markM.scale.setScalar(1+k*1.5);markM.material.opacity=Math.max(0,1-k*2);if(k>.5)markM.visible=false}
   placeBal();
   post.u.uT.value=clock;try{const fn=()=>{if(cur&&cur.render)cur.render();else R.render(S,cam)};if(POST||(cur&&cur.needPost))post.draw(fn);else fn();if(snapCb){const f=snapCb;snapCb=null;let u=null;try{u=cv.toDataURL('image/jpeg',.85)}catch(_){}f(u)}}catch(e){if(!frame.err2){frame.err2=1;console.error(e);say('Error de dibujo: '+(e&&e.message||e),0)}}}
- function close(){if(!alive)return;musStop();alive=false;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',resize);
-  try{if(cur&&cur.exit)cur.exit()}catch(e){}bedOff(.3);staticOff();if(AC){const a=AC;setTimeout(()=>{try{a.close()}catch(e){}},700)}clearBal();memEl.querySelectorAll('video').forEach(v=>v.pause());
+ function close(keep){if(!alive)return;musStop(keep);alive=false;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',resize);
+  try{if(cur&&cur.exit)cur.exit()}catch(e){}bedOff(.3);staticOff();if(AC){const a=AC;if(keep&&window.__w2mus){const m=window.__w2mus;window.__w2mus={stop(f=2){m.stop(f);setTimeout(()=>{try{a.close()}catch(e){}},f*1000+400)}}}else setTimeout(()=>{try{a.close()}catch(e){}},700)}clearBal();memEl.querySelectorAll('video').forEach(v=>v.pause());
   host.classList.add('out');setTimeout(()=>{host.remove();try{post.dispose();R.dispose();disp.forEach(d=>d&&d.dispose&&d.dispose())}catch(e){}},450);ctx.closed&&ctx.closed()}
  $('.w0-x').addEventListener('click',close);
- window.__w2={gpos:()=>JSON.stringify((cur.G2||cur.GS||[]).map(g=>[g.state,+g.p.position.x.toFixed(1),+g.p.position.z.toFixed(1)])),reach:()=>{const out=[];const h=hero.position;(cur.uses||[]).forEach((u,i)=>{if(!u.at)return;const p=findPath(h.x,h.z,u.at.x,u.at.z);const e=p.length?p[p.length-1]:[h.x,h.z];const d=Math.hypot(e[0]-u.at.x,e[1]-u.at.z);const need=u.auto?(u.ar||.9):(u.r||1.4)*1.2+.6;const q=cur.solve?cur.solve(e[0],e[1],e[0],e[1]):e;out.push({i,auto:!!u.auto,at:[+u.at.x.toFixed(1),+u.at.z.toFixed(1)],end:e.map(v=>+v.toFixed(2)),d:+d.toFixed(2),ok:d<need})});return JSON.stringify(out)},useAt:i=>{const u=cur.uses[i];pendingUse=u;route(u.at.clone());return JSON.stringify({at:u.at,path:wpath.map(v=>[+v.x.toFixed(1),+v.z.toFixed(1)]),w:walkTo&&[walkTo.x,walkTo.z],h:[hero.position.x,hero.position.z]})},uses:()=>cur.uses.map(u=>u.at&&[+u.at.x.toFixed(1),+u.at.z.toFixed(1)]),rep:()=>REP.map(r=>[r.rept[0].visible,r.rept.length,r.hum.length,r.rept[0].parent.parent.parent.parent.parent.position.toArray().map(v=>+v.toFixed(1))]),go:(k,o)=>go(k,o),brk:(k,o)=>breakTo(k,o),glt:(k,o)=>glitchTo(k,o),arc:()=>arcShow(()=>{}),demi:()=>demiShow(),cur:()=>cur,hero:()=>hero,skip:s=>{if(cur&&cur.k==='balcony')for(let i=0;i<s*30;i++)cur.update(1/30,0)}};
+ window.__w2={walk:(x,z)=>{route(V3(x,0,z));return 1},gpos:()=>JSON.stringify((cur.G2||cur.GS||[]).map(g=>[g.state,+g.p.position.x.toFixed(1),+g.p.position.z.toFixed(1)])),reach:()=>{const out=[];const h=hero.position;(cur.uses||[]).forEach((u,i)=>{if(!u.at)return;const p=findPath(h.x,h.z,u.at.x,u.at.z);const e=p.length?p[p.length-1]:[h.x,h.z];const d=Math.hypot(e[0]-u.at.x,e[1]-u.at.z);const need=u.auto?(u.ar||.9):(u.r||1.4)*1.2+.6;const q=cur.solve?cur.solve(e[0],e[1],e[0],e[1]):e;out.push({i,auto:!!u.auto,at:[+u.at.x.toFixed(1),+u.at.z.toFixed(1)],end:e.map(v=>+v.toFixed(2)),d:+d.toFixed(2),ok:d<need})});return JSON.stringify(out)},useAt:i=>{const u=cur.uses[i];pendingUse=u;route(u.at.clone());return JSON.stringify({at:u.at,path:wpath.map(v=>[+v.x.toFixed(1),+v.z.toFixed(1)]),w:walkTo&&[walkTo.x,walkTo.z],h:[hero.position.x,hero.position.z]})},uses:()=>cur.uses.map(u=>u.at&&[+u.at.x.toFixed(1),+u.at.z.toFixed(1)]),rep:()=>REP.map(r=>[r.rept[0].visible,r.rept.length,r.hum.length,r.rept[0].parent.parent.parent.parent.parent.position.toArray().map(v=>+v.toFixed(1))]),go:(k,o)=>go(k,o),brk:(k,o)=>breakTo(k,o),glt:(k,o)=>glitchTo(k,o),arc:()=>arcShow(()=>{}),demi:()=>demiShow(),cur:()=>cur,hero:()=>hero,skip:s=>{if(cur&&cur.k==='balcony')for(let i=0;i<s*30;i++)cur.update(1/30,0)}};
  resize();go(ctx.start||'flat');raf=requestAnimationFrame(frame);
  return {close}}
 
@@ -5482,6 +5541,12 @@ function ui(){const ai=q.length?q[qi][0]:hsel;if(ai!==hsel)hLoad(ai,true);pbUI()
  $$('#dtrack .disc').forEach(d=>d.classList.toggle('spin',playing&&+d.dataset.al===ai));
  $$('#insert button').forEach(b=>{const on=q.length&&+b.dataset.a===q[qi][0]&&+b.dataset.t===q[qi][1],n=b.querySelector('.n');n.classList.toggle('now',on);n.textContent=on&&playing?'▶':String(+b.dataset.t+1).padStart(2,'0')})}
 
+
+/* which non-musical things cover the screen: the comic, the manga viewer, a focused photo or object, the material overlay */
+function pfabSync(pl){const f=$('#pfab');if(!f)return;f.classList.toggle('on',!!pl);$('#pfabi').setAttribute('d',pl?'M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z':'M7 4.5v15L19.5 12z')}
+(function(){const f=$('#pfab');const vis=el=>el&&!el.hidden&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';
+ const chk=()=>{const on=!document.body.classList.contains('inworld')&&[...document.querySelectorAll('#comic,.mg,.focus,.matov')].some(e=>vis(e)&&!(e.id==='focus'&&(!e.classList.contains('on')||/^(canciones|discos|videos)$/.test(e.dataset.k||''))));document.body.classList.toggle('ovl',on);if(!on)document.body.classList.remove('ovl-pb');f.hidden=!on};
+ setInterval(chk,400);f.addEventListener('click',e=>{e.stopPropagation();document.body.classList.toggle('ovl-pb')});['pointerdown','pointerup'].forEach(ev=>f.addEventListener(ev,e=>e.stopPropagation()))})();
 const pbar=$('#pbar'),fm=ms=>{const t=Math.round(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function pbDraw(){const p=q.length?pbPos():0,f=p/TL;$('#pbf').style.width=(f*100)+'%';$('#pbk').style.left=(f*100)+'%';$('#pbe').textContent=fm(p);$('#pbd').textContent=fm(TL);$('#pbg').setAttribute('aria-valuenow',Math.round(f*100))}
 let pbAl=-1;
@@ -5541,7 +5606,7 @@ function pbUI(){if(pq.classList.contains('on'))pqDraw();{const _a=ALB(q.length?q
  $('#pbs').textContent=has?`${a.t.toUpperCase()} · ${a.y} · TEMA ${q[qi][1]+1}/${a.tr.length}`:'ELIGE UN DISCO O PRESIONA ▶';
  if(pbAl!==ai){pbAl=ai;$('#pbc').innerHTML=IM(a.c)}
  $('#pbi').setAttribute('d',playing?'M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z':'M7 4.5v15L19.5 12z');$('#pbx').setAttribute('aria-label',playing?'Pausar':'Reproducir');
- pbar.classList.toggle('on',playing);
+ pbar.classList.toggle('on',playing);if(playing&&window.__w2mus)window.__w2mus.stop(1.5);pfabSync(playing);
  try{if(cur==='videos'&&vin>=0&&has&&q[qi][0]===vin&&vplay!==playing)vRun(playing)}catch(e){}
  pbDraw()}
 setInterval(()=>{if(playing)pbDraw()},250);
@@ -5722,7 +5787,7 @@ function comicOpen(n){const ov=$('#comic');ov.hidden=false;ov.dataset.n=n;const 
   cv.addEventListener('pointermove',e=>{if(CR.ptr.has(e.pointerId))CR.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(CR.pinch&&CR.ptr.size===2){const [a,b]=[...CR.ptr.values()];crZoom(CR.pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/CR.pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
    if(!CR.drag)return;if((CR.zoom||1)>1.05&&CR.stage==='read'){const r=cv.getBoundingClientRect(),tf=Math.tan(CR.C.fov*Math.PI/360),hh=CR.fitZ*tf/CR.zoom;CR.px=CR.drag.px-(e.clientX-CR.drag.x)/r.height*2*hh;CR.py=CR.drag.py+(e.clientY-CR.drag.y)/r.height*2*hh;CR.drag.moved=99;crClampPan();return}const dx=e.clientX-CR.drag.x;CR.drag.moved=Math.max(CR.drag.moved,Math.abs(dx));if(CR.stage==='read')CR.live=Math.max(0,Math.min(CR.pages.length,CR.drag.t-dx/(cv.clientWidth*.35)))});
   cv.addEventListener('pointerup',e=>{CR.ptr.delete(e.pointerId);if(CR.ptr.size<2)CR.pinch=null;const d=CR.drag;CR.drag=null;if(!d)return;if((CR.zoom||1)>1.05&&CR.stage==='read')return;if(CR.stage==='bag'){comicUnbag();return}if(CR.live!=null){CR.target=Math.round(CR.live);CR.live=null;return}if(d.moved<8){const r=cv.getBoundingClientRect();CR.target=Math.max(0,Math.min(CR.pages.length,CR.target+(e.clientX>r.left+r.width/2?1:-1)))}});
-  ov.querySelector('.cx').addEventListener('click',()=>{ov.hidden=true;cancelAnimationFrame(CR.raf)});addEventListener('resize',()=>{if(!ov.hidden)crSize()})}
+  ov.querySelector('.cx').addEventListener('click',()=>{ov.hidden=true;cancelAnimationFrame(CR.raf);if(window.__w2mus)window.__w2mus.stop(2.5)});addEventListener('resize',()=>{if(!ov.hidden)crSize()})}
  if(typeof CR==='object'&&CR){CR.ending=0;CR.ended=0;CR.zoom=1;CR.px=0;CR.py=0}$('#comic').classList.remove('ending');comicBuild(n);crSize();cancelAnimationFrame(CR.raf);crLoop()}
 document.addEventListener('click',e=>{const b=e.target.closest('#comic .czm button');if(!b||!CR||!CR.cv)return;e.stopPropagation();const z=b.dataset.z;if(z==='f'){const el=document.getElementById('comic');try{if(document.fullscreenElement)document.exitFullscreen();else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(_){}setTimeout(()=>{try{crSize()}catch(_){}},300);return}if(z==='0')crZoom(1);else crZoom((CR.zoom||1)*(z==='1'?1.35:1/1.35))},true);
 function crSize(){const w=CR.cv.clientWidth,h=CR.cv.clientHeight;CR.R.setSize(w,h,false);CR.C.aspect=w/h;CR.C.updateProjectionMatrix();
@@ -5738,7 +5803,7 @@ function pageTex(n,i){const c=document.createElement('canvas');c.width=512;c.hei
 function comicBuild(n){const T=THREE,{S}=CR;if(CR.root)S.remove(CR.root);const root=new T.Group();S.add(root);CR.root=root;CR.pages=[];CR.turn=0;CR.target=0;CR.stage='bag';CR.n=n;
  const MG2=n===2;const PW=MG2?1.9:1.7,PH=MG2?2.46:2.6,SEG=24;const cover=MG2?null:(G3&&G3.comicCover?G3.comicCover(n):null);CR.PW=PW;CR.PH=PH;
  const back=new T.Mesh(new T.PlaneGeometry(PW,PH),new T.MeshStandardMaterial({color:0xe9e3d3,roughness:.9}));back.position.set(PW/2,0,-.02);root.add(back);CR.back=back;
- const N=MG2?22:8;for(let i=0;i<N;i++){const g=new T.PlaneGeometry(PW,PH,SEG,1);g.translate(PW/2,0,0);const fm=new T.MeshStandardMaterial(MG2?{color:0xefe9dc,roughness:.85,side:T.FrontSide}:{map:i===0&&cover?cover:pageTex(n,i*2-1),roughness:.85,side:T.FrontSide}),bm=new T.MeshStandardMaterial(MG2?{color:0xefe9dc,roughness:.85,side:T.BackSide}:{map:pageTex(n,i*2),roughness:.85,side:T.BackSide});
+ const N=MG2?22:8;for(let i=0;i<N;i++){const g=new T.PlaneGeometry(PW,PH,SEG,1);g.translate(PW/2,0,0);const fm=MG2?new T.MeshBasicMaterial({color:0xefe9dc,side:T.FrontSide,toneMapped:false}):new T.MeshStandardMaterial({map:i===0&&cover?cover:pageTex(n,i*2-1),roughness:.85,side:T.FrontSide}),bm=MG2?new T.MeshBasicMaterial({color:0xefe9dc,side:T.BackSide,toneMapped:false}):new T.MeshStandardMaterial({map:pageTex(n,i*2),roughness:.85,side:T.BackSide});
   const p=new T.Group(),a=new T.Mesh(g,fm),b=new T.Mesh(g,bm);p.add(a,b);p.position.z=(N-i)*.004;root.add(p);CR.pages.push({p,g,base:g.attributes.position.array.slice(),prog:0,fm,bm})}
  CR.sp={};
  const bag=new T.Mesh(new T.BoxGeometry(PW+.16,PH+.3,.12),new T.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.22,roughness:.04,clearcoat:1,depthWrite:false}));bag.position.set(PW/2,.12,0);root.add(bag);CR.bag=bag;
@@ -5756,7 +5821,7 @@ function comicUnbag(){if(CR.stage!=='bag')return;CR.stage='cut';CR.tc=performanc
 function crLoop(){CR.raf=requestAnimationFrame(crLoop);const now=performance.now(),t=now/1000;
  if(CR.n===2&&CR.back&&CR.stage==='read'){/* the last spread's right half is blank: don't leave it showing, the back cover closes over to the left by itself and the closed book slides to the centre */const N2=CR.pages.length;if(CR.target===N2-1&&Math.abs(CR.turn-(N2-1))<.06){if(!CR.autoT)CR.autoT=now;else if(now-CR.autoT>1300){CR.target=N2;CR.autoT=0}}else CR.autoT=0;if(CR.turn>N2-.98)CR.root.position.x+=((CR.target>=N2?CR.PW/2:-CR.PW/2)-CR.root.position.x)*.06}
  if(CR.n===2&&CR.back){const endd=CR.turn>=CR.pages.length-.6;CR.back.visible=!endd;if(endd&&CR.target>=CR.pages.length&&!CR.ending){CR.ending=now}if(CR.ending&&CR.target<CR.pages.length){CR.ending=0;$('#comic').classList.remove('ending')}
-  if(CR.ending&&now-CR.ending>1600&&!CR.ended){CR.ended=1;const ov=$('#comic');ov.classList.add('ending');setTimeout(()=>{ov.hidden=true;ov.classList.remove('ending');cancelAnimationFrame(CR.raf)},2600)}}if(CR.fitZ){const z=CR.stage==='read'?CR.fitZ/(CR.zoom||1):CR.fitZ*1.15;CR.C.position.z+=(z-CR.C.position.z)*.18;CR.C.position.x+=((CR.px||0)-CR.C.position.x)*.18;CR.C.position.y+=((CR.py||0)-CR.C.position.y)*.18}if(CR.n===2&&(!CR.mgT||now-CR.mgT>250)){CR.mgT=now;mgKeep()}
+  if(CR.ending&&now-CR.ending>1600&&!CR.ended){CR.ended=1;const ov=$('#comic');ov.classList.add('ending');setTimeout(()=>{ov.hidden=true;ov.classList.remove('ending');cancelAnimationFrame(CR.raf);if(window.__w2mus)window.__w2mus.stop(3)},2600)}}if(CR.fitZ){const z=CR.stage==='read'?CR.fitZ/(CR.zoom||1):CR.fitZ*1.15;CR.C.position.z+=(z-CR.C.position.z)*.18;CR.C.position.x+=((CR.px||0)-CR.C.position.x)*.18;CR.C.position.y+=((CR.py||0)-CR.C.position.y)*.18}if(CR.n===2&&(!CR.mgT||now-CR.mgT>250)){CR.mgT=now;mgKeep()}
  if(CR.stage==='cut'){const c=(now-CR.tc)/1000;CR.tape.position.y=1.5+c*2;CR.tape.material.opacity=Math.max(0,.7-c);if(c>.5)CR.bag.position.y=.12-(c-.5)*5;CR.bag.material.opacity=Math.max(0,.22-(c-.5)*.25);if(c>1.6){CR.stage='read';CR.root.remove(CR.bag);CR.root.remove(CR.tape);$('#comic .ch').textContent='Arrastra o toca los lados para pasar las páginas'}}
  const want=CR.live!=null?CR.live:CR.target;CR.turn+=(want-CR.turn)*Math.min(1,.12);const PW=CR.PW||1.7,du=PW/24;
  CR.pages.forEach((pg,i)=>{let p=Math.min(1,Math.max(0,CR.turn-i));if(Math.abs(p-pg.prog)<1e-4&&p!==0&&p!==1)return;pg.prog=p;const pos=pg.g.attributes.position,b=pg.base;
