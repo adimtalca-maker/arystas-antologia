@@ -134,6 +134,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #2338c9;outline-
 .w3-psy{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:overlay;background:repeating-radial-gradient(circle at 50% 55%,rgba(255,60,160,.5) 0 18px,rgba(60,200,255,.5) 18px 36px,rgba(255,230,60,.5) 36px 54px);transition:opacity 2s}.w3-psy.on{opacity:.38;animation:w3psy 3s linear infinite}
 @keyframes w3psy{from{background-size:100% 100%;filter:hue-rotate(0)}to{background-size:140% 140%;filter:hue-rotate(360deg)}}
 .w2-alien.w3-end{top:40%}.w2-alien.w3-end p{font-size:clamp(20px,3vw,30px);opacity:0}.w2-alien.w3-end.on p{opacity:1}
+.w3-av{position:absolute;inset:0;z-index:9;display:grid;place-items:center;align-content:center;gap:18px;background:radial-gradient(ellipse at 50% 45%,rgba(40,44,50,.55),rgba(6,8,10,.92));animation:w2fi .3s ease-out;transition:opacity .3s;cursor:pointer}.w3-av.out{opacity:0}
+.w3-av p{margin:0;color:#eee9de;font:500 16px Inter,system-ui,sans-serif;letter-spacing:.03em;text-shadow:0 1px 4px #000}
+.av-box{position:relative;width:min(240px,56vw);aspect-ratio:3/4;border-radius:10px;background:linear-gradient(160deg,#a7a9a9,#7d8080 60%,#6a6d6d);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 30px 60px -20px rgba(0,0,0,.8);display:grid;justify-items:center;align-content:space-around;padding:8% 0;cursor:default}
+.av-lab{background:#d9d6ce;color:#6a2a24;font:800 clamp(13px,2.6vw,17px) Inter,Arial;letter-spacing:.12em;padding:4px 12px;border-radius:2px}
+.av-h{width:46%;height:clamp(42px,13vw,60px);border:0;border-radius:8px;background:linear-gradient(#b8463c,#8a2a22);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 8px 0 #4a1612,0 12px 18px rgba(0,0,0,.5);cursor:pointer;transition:transform .2s,box-shadow .2s}.av-h:hover{filter:brightness(1.1)}.av-h.down{transform:translateY(14px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 0 0 #4a1612,0 4px 8px rgba(0,0,0,.5)}
+.av-txt{color:#2a2c2c;font:700 clamp(9px,1.8vw,11px) Inter,Arial;letter-spacing:.08em;text-align:center;padding:0 10%}
+.av-s{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d0d2d2,#555)}.av-s.s1{top:4%;left:5%}.av-s.s2{top:4%;right:5%}.av-s.s3{bottom:4%;left:5%}.av-s.s4{bottom:4%;right:5%}
 .w2-shout{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-50%) scale(.6);color:#f3eef8;font:800 clamp(13px,1.9vw,21px)/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;width:max-content;max-width:30vw;text-align:center;transition:opacity .6s;text-shadow:0 0 14px rgba(190,210,255,.75),0 2px 6px rgba(0,0,0,.8);opacity:0;animation:w2sh 3.4s ease-out forwards}
 .w2-shout.go{animation:w2shgo 2.2s ease-in forwards}
 @keyframes w2sh{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:.9}100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}}
@@ -3726,7 +3733,7 @@ function W2open(ctx){
  let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:!mob,powerPreference:'high-performance'})}catch(e){window.__w2err='WebGL: '+(e&&e.message||e);host.remove();ctx.fail&&ctx.fail();return null}
  /* post, as in Instinto Androide: HDR render, then grain, vignette, a little desaturation and ACES on the way out (computers);
     phones skip it except where a place needs its effects */
- const POST=R.capabilities.isWebGL2&&!mob;if(POST){R.outputEncoding=T.LinearEncoding;R.toneMapping=T.NoToneMapping}
+ const POST=R.capabilities.isWebGL2;/* the same grade on phones as on computers, so a place looks the same everywhere */if(POST){R.outputEncoding=T.LinearEncoding;R.toneMapping=T.NoToneMapping}
  const cs=src=>src.replace('void main(){','void main0(){')+'\nvoid main(){main0();\n#ifdef LINOUT\n gl_FragColor.rgb=pow(max(gl_FragColor.rgb,0.),vec3(2.2));\n#endif\n}';
  const LINDEF=POST?{LINOUT:''}:{};
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__w2err='contexto perdido';try{say('El teléfono se quedó sin memoria gráfica. Cierra con ← y vuelve a abrir el huevo.',0)}catch(_){}});R.setPixelRatio(DPR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=mob?T.PCFShadowMap:T.PCFSoftShadowMap;
@@ -4956,7 +4963,12 @@ function W2open(ctx){
   hero=person();
   /* columns and benches are solid */const MB=[];for(const x of[-5.5,5.5])MB.push([x-.32,x+.32,-1.52,-.88]);for(const x of[-2.5,2.5])MB.push([x-1.02,x+1.02,-3.66,-3.14]);const mbS=boxSolver(MB,.26);
   P.solve=(ox,oz,nx,nz)=>{const q=mbS(ox,oz,cl(nx,-10.4,10.4),cl(nz,-3.5,2.4));return [cl(q[0],-10.4,10.4),cl(q[1],-3.5,2.4)]};P.solveG=P.solve;P.ground=()=>0;
-  P.uses.push({objs:[alarm],auto:true,ar:.8,at:V3(AX,0,-2.95),r:1.2,use:()=>{if(gd.state!=='post'||alarmT>0)return;alarmT=1;fireBell(7,.13);gd.state='toAlarm';gd.path=null;balloon('El guardia viene a revisar la alarma. <b>Que no te vea.</b>',{ms:4200})}});
+  /* the alarm, seen up close through your own eyes: touch the handle to pull it, touch anywhere else to step back */
+  const pullAlarm=()=>{if(gd.state!=='post'||alarmT>0)return;alarmT=1;fireBell(7,.13);gd.state='toAlarm';gd.path=null;balloon('El guardia viene a revisar la alarma. <b>Que no te vea.</b>',{ms:4200})};
+  const alarmView=()=>{if(boxOn||alarmT>0)return;boxOn=true;walkTo=null;const el=document.createElement('div');el.className='w3-av';el.innerHTML='<div class="av-box"><div class="av-lab">EMERGENCIA</div><button class="av-h" aria-label="Tirar de la manija"></button><div class="av-txt">TIRAR EN CASO DE INCENDIO</div><i class="av-s s1"></i><i class="av-s s2"></i><i class="av-s s3"></i><i class="av-s s4"></i></div><p>¿Activar la alarma?</p>';host.appendChild(el);blip(420,.08,.03,'sine');
+   const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);boxOn=false};
+   el.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.av-h')){el.querySelector('.av-h').classList.add('down');blip(200,.12,.08,'square');setTimeout(()=>{close();pullAlarm()},380)}else close()});['pointerdown','pointerup'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()))};
+  P.uses.push({objs:[alarm],at:V3(AX,0,-2.95),r:1.2,use:()=>{if(gd.state!=='post'||alarmT>0){say('La alarma ya sonó.',2000);return}alarmView()}});
   P.uses.push({objs:[door],auto:true,at:V3(DX-.2,0,DZ+1),r:1.3,use:()=>{if(busy)return;if(gd.sees()&&gd.mode!=='calm'){lose('El guardia te vio entrar.',{kind:'shot',src:gd.p});return}busy=true;blip(140,.4,.08,'triangle');busy=false;breakTo('offices')}});
   P.enter=()=>{bed('metro');setTimeout(()=>{if(cur===P)say('El guardia no se mueve de su puerta. Busca la forma de alejarlo.',6500)},2500);hero.position.set(-10,0,-1);hero.rotation.y=Math.PI/2;resize();camT.copy(hero.position);camTS.copy(hero.position);setTimeout(()=>fade.classList.remove('on'),300)};
   P.update=(dt,t)=>{const hp=hero.position;crowd.forEach(w=>w.update(dt,t));
@@ -5084,7 +5096,7 @@ function W2open(ctx){
   inst(gq('desk',()=>{const g=new T.BoxGeometry(2.8,.06,1.2);g.translate(0,.74,0);return g}),deskM,deskMs);
   inst(gq('deskLeg',()=>{const g=new T.BoxGeometry(2.6,.7,.05);g.translate(0,.37,-.5);return g}),deskM,deskMs);
   inst(gq('mon',()=>{const g=new T.BoxGeometry(.9,.55,.05);g.translate(0,.32,0);return g}),mat(0x121314,.4),monMs);
-  const scrM=keep(new T.MeshBasicMaterial({color:0x7fa6b8}));inst(gq('scr',()=>{const g=new T.PlaneGeometry(.82,.47);g.translate(0,.32,.03);return g}),scrM,monMs);
+  const scrM=keep(new T.MeshBasicMaterial({color:0x56717f}));inst(gq('scr',()=>{const g=new T.PlaneGeometry(.82,.47);g.translate(0,.32,.03);return g}),scrM,monMs);
   inst(gq('chair',()=>{const g=new T.BoxGeometry(.55,.08,.55);g.translate(0,.46,0);return g}),chairM,chairMs);inst(gq('chairB',()=>{const g=new T.BoxGeometry(.55,.65,.08);g.translate(0,.8,.25);return g}),chairM,chairMs);
   /* the seated workers, instanced from one posed man */
   const tpl=person({npc:true,top:0x2b2e33,bot:0x26282c,suit:true,tie:0x1e2530,hairStyle:'short'});const u=tpl.userData;u.pelvis.position.y=.56;u.lL.hp.rotation.x=-1.45;u.lR.hp.rotation.x=-1.45;u.lL.kn.rotation.x=1.45;u.lR.kn.rotation.x=1.45;
