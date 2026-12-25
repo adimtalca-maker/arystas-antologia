@@ -1331,7 +1331,7 @@ function W0open(ctx){
   <div class="w0-hint"></div><div class="w0-joy" hidden><i></i></div><div class="w0-fade"></div><div class="w0-lb" hidden><figure><img alt=""><figcaption></figcaption></figure></div><div class="w0-inv"></div><div class="w0-objs" hidden><div class="ob-g"></div><button class="ob-x" aria-label="Cerrar">✕</button></div><div class="w0-film" hidden><canvas></canvas></div><div class="w0-lk" hidden><canvas></canvas><div class="lk-k"></div><button class="sf-x lk-x" aria-label="Volver">←</button></div><div class="w0-safe" hidden><button class="sf-x" aria-label="Volver">←</button><div class="sf-d"></div><div class="sf-l"><i></i><i></i><i></i><i></i></div></div><div class="w0-ins" hidden><canvas></canvas><div class="ins-t"><b></b><p></p><button aria-label="Guardar">✓</button></div></div><div class="w0-pn" hidden><div class="pn-b"><div class="pn-s"></div><div class="pn-m"></div><button class="pn-x" aria-label="Cerrar">✕</button></div></div>`;
  document.body.appendChild(host);
  const fade=host.querySelector('.w0-fade'),cv=host.querySelector('canvas'),hint=host.querySelector('.w0-hint'),cnt=host.querySelector('.w0-c'),lb=host.querySelector('.w0-lb'),invEl=host.querySelector('.w0-inv'),pn=host.querySelector('.w0-pn');
- const mob=innerWidth<760||matchMedia('(pointer:coarse)').matches;let DPR=Math.min(mob?1.3:2,devicePixelRatio||1);const AQ=(R,base,min,onSet)=>{let acc=0,n=0,cur=base,cool=0;return dt=>{if(!(dt>0))return;acc+=dt;n++;if(n<45)return;const avg=acc/n;acc=0;n=0;if(cool>0){cool--;return}if(avg>.026&&cur>min){cur=Math.max(min,Math.round((cur-.15)*100)/100);R.setPixelRatio(cur);onSet(cur);cool=2}else if(avg<.0145&&cur<base){cur=Math.min(base,Math.round((cur+.1)*100)/100);R.setPixelRatio(cur);onSet(cur);cool=5}}};
+ const mob=innerWidth<760||matchMedia('(pointer:coarse)').matches;/* same render scale in every egg */let DPR=Math.min(mob?.85:1,devicePixelRatio||1);const AQ=(R,base,min,onSet)=>{let acc=0,n=0,cur=base,cool=0;return dt=>{if(!(dt>0))return;acc+=dt;n++;if(n<45)return;const avg=acc/n;acc=0;n=0;if(cool>0){cool--;return}if(avg>.026&&cur>min){cur=Math.max(min,Math.round((cur-.15)*100)/100);R.setPixelRatio(cur);onSet(cur);cool=2}else if(avg<.0145&&cur<base){cur=Math.min(base,Math.round((cur+.1)*100)/100);R.setPixelRatio(cur);onSet(cur);cool=5}}};
  const R=new T.WebGLRenderer({canvas:cv,antialias:!mob});R.setPixelRatio(DPR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  R.shadowMap.enabled=true;R.shadowMap.type=mob?T.PCFShadowMap:T.PCFSoftShadowMap;if(mob)R.shadowMap.autoUpdate=false;
  const S=new T.Scene();S.background=new T.Color(0x07080a);S.fog=new T.FogExp2(0x07080a,.026);
@@ -2594,7 +2594,7 @@ function W1open(ctx){
   <div class="w0-pn wide w1-pn" hidden><div class="pn-b"><div class="pn-s"></div><button class="pn-x" aria-label="Cerrar">Cerrar</button></div></div><div class="w1-go" hidden><b>GAME OVER</b></div><div class="w1-end" hidden><div><b>Instinto Androide</b><i></i></div></div>`;
  document.body.appendChild(host);
  const $=q=>host.querySelector(q),fade=$('.w0-fade'),cv=$('canvas'),hint=$('.w0-hint'),red=$('.w1-red'),timeEl=$('.w1-time'),bang=$('.w1-bang'),useB=$('.w1-use'),skipEl=$('.w1-skip');
- const mob=innerWidth<760||matchMedia('(pointer:coarse)').matches,DPR=Math.min(mob?1.3:2,devicePixelRatio||1);
+ const mob=innerWidth<760||matchMedia('(pointer:coarse)').matches,DPR=Math.min(mob?.85:1,devicePixelRatio||1);
  const R=new T.WebGLRenderer({canvas:cv,antialias:!mob});R.setPixelRatio(DPR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.localClippingEnabled=true;
  R.shadowMap.enabled=true;R.shadowMap.type=mob?T.PCFShadowMap:T.PCFSoftShadowMap;
  const S=new T.Scene();const FOG=0x0d1114;S.background=new T.Color(FOG);S.fog=new T.Fog(FOG,30,82);
@@ -3729,7 +3729,7 @@ function W2open(ctx){
  document.body.appendChild(host);
  const $=q=>host.querySelector(q),fade=$('.w0-fade'),cv=$('canvas'),hint=$('.w0-hint'),balEl=$('.w2-bal'),fxEl=$('.w2-fx'),memEl=$('.w2-mem'),subEl=$('.w2-sub');
  const mob=innerWidth<760||matchMedia('(pointer:coarse)').matches;
- let DPR=Math.min(mob?1.15:1.75,devicePixelRatio||1);
+ /* all the eggs draw at the same modest resolution, as Instinto Androide does when it settles: a little softer, with grain, and smooth everywhere */let DPR=Math.min(mob?.85:1,devicePixelRatio||1);
  let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:!mob,powerPreference:'high-performance'})}catch(e){window.__w2err='WebGL: '+(e&&e.message||e);host.remove();ctx.fail&&ctx.fail();return null}
  /* post, as in Instinto Androide: HDR render, then grain, vignette, a little desaturation and ACES on the way out (computers);
     phones skip it except where a place needs its effects */
@@ -4094,8 +4094,8 @@ function W2open(ctx){
   u2=abs(mod(u2+1.,2.)-1.);vec2 d0=uv-.5;float r2=dot(d0,d0);float sp2=.006*uGl+.002*uFold+uAb*.01*r2*4.;
   vec3 c=vec3(texture2D(tD,u2+vec2(sp2,0.)).r,texture2D(tD,u2).g,texture2D(tD,u2-vec2(sp2,0.)).b);
   c+=uFlash*uWarm;
-  if(uTM>.5){c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uSat);c*=uTint;c+=uLift*(1.-smoothstep(0.,.3,dot(c,vec3(.3,.59,.11))));c*=1.-smoothstep(.2,.8,r2)*.6;c*=1.-uDark;c=max(c,0.)*1.05;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h1(vUv*uRes+uT)-.5)*.045;}
-  else{c*=1.-smoothstep(.25,.9,r2)*.35;c*=1.-uDark;c+=(h1(vUv*uRes+uT)-.5)*.03;}
+  if(uTM>.5){c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uSat);c*=uTint;c+=uLift*(1.-smoothstep(0.,.3,dot(c,vec3(.3,.59,.11))));c*=1.-smoothstep(.2,.8,r2)*.6;c*=1.-uDark;c=max(c,0.)*1.05;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h1(vUv*uRes+uT)-.5)*.05;}
+  else{c*=1.-smoothstep(.25,.9,r2)*.35;c*=1.-uDark;c+=(h1(vUv*uRes+uT)-.5)*.05;}
   if(uGl>0.){float tt=floor(uT*16.);float lv=mix(64.,3.,uGl);c=floor(c*lv)/lv;vec2 bb=floor(uv*vec2(48.,27.));if(h1(bb+tt*1.7)<uGl*.12)c=h1(bb+tt)>.5?vec3(1.)-c:c*vec3(1.,.2,.25);if(h1(vec2(tt,11.))<uGl*.08)c=1.-c;c-=step(.5,fract(gl_FragCoord.y*.5))*.12*uGl;}
   gl_FragColor=vec4(c,1.);}`;
  const post=(()=>{const rt=new T.WebGLRenderTarget(4,4,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,type:POST?T.HalfFloatType:T.UnsignedByteType});if(!POST)rt.texture.encoding=T.sRGBEncoding;
