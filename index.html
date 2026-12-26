@@ -767,6 +767,7 @@ html body .wl.bk{background:linear-gradient(#e8651f,#d4561a)!important}html body
 .w0-hud{position:absolute;top:max(22px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;letter-spacing:.24em;text-transform:uppercase;font-size:10px;opacity:.7}.w0-hud b{display:block;font-weight:600;letter-spacing:.3em;margin-bottom:4px}
 .w0-hint{position:absolute;left:50%;bottom:calc(var(--pbh,64px) + 40px);transform:translate(-50%,8px);opacity:0;transition:.5s;pointer-events:none;font-size:13px;letter-spacing:.04em;background:rgba(0,0,0,.45);padding:8px 16px;border-radius:999px;white-space:nowrap}.w0-hint.on{opacity:1;transform:translate(-50%,0)}
 /* inside the comic, photos and other non-musical objects the player becomes a floating play button; tapping it opens the player over the object */
+.fsbtn{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:120;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(16,16,18,.5);color:#f3efe6;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:.75;transition:opacity .2s}.fsbtn:hover{opacity:1}.fsbtn[hidden]{display:none}.fsbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .pfab{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:96;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(20,20,22,.82);color:#f3efe6;box-shadow:0 10px 26px -8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s}
 .pfab[hidden]{display:none}.pfab:hover{transform:scale(1.06)}.pfab svg{width:22px;height:22px;fill:currentColor}.pfab i{position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(243,239,230,.35);opacity:0}.pfab.on i{animation:pfabp 2s ease-out infinite}
 @keyframes pfabp{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
@@ -1233,6 +1234,8 @@ CL.push({c:2,go:'inst',snd:'crash',name:'Platillo crash',w:.24,h:.24,t:[62,8,0],
 CL.push({c:2,go:'inst',snd:'ride',name:'Platillo ride',w:.26,h:.26,t:[64,-6,0],html:cymEl()});
 CL.push({c:2,go:'inst',snd:'hat',name:'Hi-hat',w:.19,h:.19,t:[60,10,0],html:cymEl(true)});
 CL.push({c:2,go:'inst',snd:'sticks',name:'Baquetas',w:.07,h:.21,t:[0,0,24],html:sticksEl()});
+/* launch: only what is finished stays in the box (music, videos, photos, the instruments); the album worlds, the dossier and the offline copy come later */
+{const HIDE=new Set(['mundo','libro','dl']);for(let i=CL.length-1;i>=0;i--)if(HIDE.has(CL[i].go))CL.splice(i,1)}
 
 const cloud=$('#cloud'),world=$('#world'),scene=$('#scene');
 function layoutCloud(){const W=$('#base').offsetWidth,H=W*.115;seed=77;
@@ -6034,9 +6037,10 @@ document.addEventListener('keydown',e=>{if(!cur||e.target.closest('input,select'
  if(cur==='discos'){if(e.key==='ArrowRight')centerDisc(Math.min(A.length-1,dsel+1));if(e.key==='ArrowLeft')centerDisc(Math.max(0,dsel-1))}
  if(cur==='canciones'){if(e.key==='ArrowRight')centerFlow(Math.min(FL.length-1,fsel+1));if(e.key==='ArrowLeft')centerFlow(Math.max(0,fsel-1))}});
 addEventListener('resize',()=>{if(cur==='discos')tilt();if(cur==='canciones')flowTilt()});
-const h=location.hash.slice(1);if(['discos','fotos','videos','canciones','libro'].includes(h)){openLid();setTimeout(()=>take(h),700)}else if(h.startsWith('cine')){const w=()=>window.THREE?openWorld(0):setTimeout(w,200);setTimeout(w,600)}else if(h.startsWith('ep3')){const st=h.split('-')[1];if(st)window.__W3START=st;const w=()=>window.THREE?openWorld(3):setTimeout(w,200);setTimeout(w,600)}else if(h.startsWith('agua')){const st=h.split('-')[1];if(st)window.__W2START=st;const w=()=>window.THREE?openWorld(2):setTimeout(w,200);setTimeout(w,600)}else if(h.startsWith('androide')){const w=()=>window.THREE?openWorld(1):setTimeout(w,200);setTimeout(w,600)}else if(h.startsWith('teclado')){setTimeout(()=>JAMopen(window.ANDROID_LOOP||null),600)}
+const h=location.hash.slice(1);if(['discos','fotos','videos','canciones','libro'].includes(h)){openLid();setTimeout(()=>take(h),700)}else if(h.startsWith('cine')){const w=()=>window.THREE?openWorld(0):setTimeout(w,200);setTimeout(w,600)}else if(h.startsWith('ep3')&&EGG_LIVE.has('calceta')){const st=h.split('-')[1];if(st)window.__W3START=st;const w=()=>window.THREE?openWorld(3):setTimeout(w,200);setTimeout(w,600)}else if(h.startsWith('agua')){const st=h.split('-')[1];if(st)window.__W2START=st;const w=()=>window.THREE?openWorld(2):setTimeout(w,200);setTimeout(w,600)}else if(h.startsWith('androide')){const w=()=>window.THREE?openWorld(1):setTimeout(w,200);setTimeout(w,600)}else if(h.startsWith('teclado')){setTimeout(()=>JAMopen(window.ANDROID_LOOP||null),600)}
 /* ---------- easter eggs: listen to a whole record and an egg appears among the floating objects ---------- */
-const EGGS=[{m:/voy,? lo mato/i,k:'cine',n:'Voy, lo mato y vuelvo'},{m:/instinto androide/i,k:'comic',n:'Instinto Androide'},{m:/agua hervida/i,k:'toro',n:'Agua Hervida'},{m:/^ep ?1\b|ep1/i,k:'diario',n:'EP1'},{m:/ep ?3\b|profeta/i,k:'calceta',n:'EP3'},{m:/en vivo|vivo en talca|compila/i,k:'gira',n:'Disco en vivo'},{m:/paso nevado/i,k:'rueda',n:'Vivo en Paso Nevado',run:true}];
+/* the eggs that are live at launch; the rest are switched off until they are finished */const EGG_LIVE=new Set(['cine','comic','toro']);
+const EGGS=[{m:/voy,? lo mato/i,k:'cine',n:'Voy, lo mato y vuelvo'},{m:/instinto androide/i,k:'comic',n:'Instinto Androide'},{m:/agua hervida/i,k:'toro',n:'Agua Hervida'},{m:/^ep ?1\b|ep1/i,k:'diario',n:'EP1'},{m:/ep ?3\b|profeta/i,k:'calceta',n:'EP3'},{m:/en vivo|vivo en talca|compila/i,k:'gira',n:'Disco en vivo'},{m:/paso nevado/i,k:'rueda',n:'Vivo en Paso Nevado',run:true}].filter(e=>EGG_LIVE.has(e.k));
 const EGK='arystas.eggs';let ES={heard:{},run:{},un:[],op:[]};try{ES=Object.assign(ES,JSON.parse(localStorage.getItem(EGK)||'{}'))}catch(e){}
 const egSave=()=>{if(window.__egDemo)return;try{localStorage.setItem(EGK,JSON.stringify(ES))}catch(e){}};
 const eggFor=ai=>{const a=ALB(ai);return a?EGGS.find(e=>e.m.test(a.t)):null};
@@ -6047,10 +6051,10 @@ function trackBroken(ai){const eg=eggFor(ai);if(eg&&eg.run){ES.run[String(ai)]=0
 function unlockEgg(k,fresh){if(ES.op.includes(k))return;if(G3&&G3.addEgg)G3.addEgg(k);if(fresh)toast(lidOpen?'Algo apareció entre los objetos…':'Algo apareció dentro de la caja…')}
 function toast(t){let d=$('#eggt');if(!d){d=document.createElement('div');d.id='eggt';d.className='eggt';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>d.classList.remove('on'),4200)}
 const REWK={cine:'boleto',comic:'audifonos',toro:'toro',diario:'diario',calceta:'calceta',gira:'gira',rueda:'rueda'};
-window.onEgg=k=>{if(!ES.op.includes(k)){ES.op.push(k);egSave()}const r=REWK[k];/* a prize that fails to build must never stop its world from opening */try{if(G3)G3.addReward(r)}catch(e){console.error(e)}if(k==='cine')setTimeout(()=>openWorld(0),1300);if(k==='comic')setTimeout(()=>openWorld(1),1300);if(k==='toro')setTimeout(()=>openWorld(2),1300);if(k==='calceta')setTimeout(()=>openWorld(3),1300)};
+window.onEgg=k=>{if(!EGG_LIVE.has(k))return;if(!ES.op.includes(k)){ES.op.push(k);egSave()}const r=REWK[k];/* a prize that fails to build must never stop its world from opening */try{if(G3)G3.addReward(r)}catch(e){console.error(e)}if(k==='cine')setTimeout(()=>openWorld(0),1300);if(k==='comic')setTimeout(()=>openWorld(1),1300);if(k==='toro')setTimeout(()=>openWorld(2),1300);if(k==='calceta')setTimeout(()=>openWorld(3),1300)};
 window.onToroDone=()=>{ES.op.push('toro-done');egSave()};
-window.onReward=k=>{if(k==='boleto'){openWorld(0);return}if(k==='audifonos'){openWorld(1);return}if(k==='teclado'){JAMopen(window.ANDROID_LOOP||null);return}if(k==='comic')comicOpen(1);else if(k==='comic2')comicOpen(2);else if(k==='toro'){openWorld(2);return}else if(k==='calceta'){openWorld(3);return}else matOpen(k)};
-function eggsRestore(){if(!G3||!G3.addEgg||window.__egDemo)return;ES.un.forEach(k=>{if(!ES.op.includes(k))G3.addEgg(k)});ES.op.forEach(k=>{const r=REWK[k];if(!r)return;if(k==='toro'){G3.addReward(ES.op.includes('toro-done')?'comic2':'toro',true);return}if(k==='comic'){G3.addReward(ES.op.includes('comic-done')?'teclado':'audifonos',true);return}try{G3.addReward(r,true)}catch(e){console.error(e)}})}
+window.onReward=k=>{if(k==='boleto'){openWorld(0);return}if(k==='audifonos'){openWorld(1);return}if(k==='teclado'){JAMopen(window.ANDROID_LOOP||null);return}if(k==='comic')comicOpen(1);else if(k==='comic2')comicOpen(2);else if(k==='toro'){openWorld(2);return}else if(k==='calceta'){if(EGG_LIVE.has('calceta'))openWorld(3);return}else matOpen(k)};
+function eggsRestore(){if(!G3||!G3.addEgg||window.__egDemo)return;ES.un=ES.un.filter(k=>EGG_LIVE.has(k));ES.op=ES.op.filter(k=>EGG_LIVE.has(k.replace(/-done$/,''))||k==='toro-done');ES.un.forEach(k=>{if(!ES.op.includes(k))G3.addEgg(k)});ES.op.forEach(k=>{const r=REWK[k];if(!r)return;if(k==='toro'){G3.addReward(ES.op.includes('toro-done')?'comic2':'toro',true);return}if(k==='comic'){G3.addReward(ES.op.includes('comic-done')?'teclado':'audifonos',true);return}try{G3.addReward(r,true)}catch(e){console.error(e)}})}
 /* ---- the comic, in 3D: first it comes sealed in its plastic bag; cut the top, slide it out, then turn soft paper pages ---- */
 let CR=null;
 
@@ -6127,7 +6131,7 @@ function startDemo(){clearTimeout(demoT);ES={heard:{},run:{},un:[],op:[]};window
  toast(lidOpen?'Prueba de huevos: aparecerán de a uno':'Prueba de huevos: abre la caja');demoT=setTimeout(tick,3000)}
 if(location.hash==='#demo'){window.__egDemo=1;ES={heard:{},run:{},un:[],op:[]};addEventListener('load',()=>startDemo())}
 /* temporary test button, so the eggs can be tried from any window (remove before launch) */
-addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.className='eggdemo';b.textContent='Probar huevos';b.onclick=e=>{e.stopPropagation();startDemo()};document.body.appendChild(b)});
+addEventListener('DOMContentLoaded',()=>{if(!/[?&]demo\b/.test(location.search))return;const b=document.createElement('button');b.className='eggdemo';b.textContent='Probar huevos';b.onclick=e=>{e.stopPropagation();startDemo()};document.body.appendChild(b)});
 /* ---------- real 3D instruments + powder burst (three.js; offline the drawn ones stay) ---------- */
 let G3=null;
 window.g3State='loading';setTimeout(()=>{if(window.g3State==='loading')window.g3State='fail'},25000);
@@ -6653,6 +6657,15 @@ g3Load();
 
 
 }
+</script>
+<script>
+/* full screen: the app asks for it at the first touch (browsers only allow it after one), and the button in the corner leaves or re-enters it */
+(function(){const de=document.documentElement;const can=!!(de.requestFullscreen||de.webkitRequestFullscreen);const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const enter=()=>{try{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}};const exit=()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
+ const b=document.createElement('button');b.className='fsbtn';b.setAttribute('aria-label','Pantalla completa');const ico=()=>{b.innerHTML=isFs()?'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'};
+ if(!can){return}let asked=false;const first=()=>{if(asked)return;asked=true;if(!isFs())enter()};addEventListener('pointerdown',first,{capture:true,once:true});addEventListener('keydown',first,{capture:true,once:true});
+ b.addEventListener('click',e=>{e.stopPropagation();asked=true;isFs()?exit():enter()});['pointerdown','pointerup'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));
+ document.addEventListener('fullscreenchange',ico);document.addEventListener('webkitfullscreenchange',ico);ico();addEventListener('DOMContentLoaded',()=>document.body.appendChild(b));if(document.body)document.body.appendChild(b)})();
 </script>
 <script>/* installed as an app: keep its files on the phone; offer «Instalar» where the browser allows it */
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
